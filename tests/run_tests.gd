@@ -118,7 +118,15 @@ func _test_safe_instruction_boundary() -> void:
 func _test_injury_scenario() -> void:
 	var sim = Sim.new()
 	sim.start(9217, false, _player(), _opponent(), "arm_wound")
-	_check(float(sim.fighters[0].wounds.right_arm) == 46.0 and sim.fighters[0].injury == "片手持ち", "Arm injury scenario begins one-handed")
+	_check(float(sim.fighters[0].wounds.right_arm) == 46.0 and sim.fighters[0].injury == "", "Arm injury scenario opens in a two-handed stance")
+	for _i in range(60 * 2):
+		sim.advance(1.0 / 60.0)
+	_check(sim.fighters[0].injury == "片手持ち" and sim.fighters[0].dominant == "left", "Arm injury scenario transitions into one-handed stance")
+	for _i in range(60 * 60):
+		sim.advance(1.0 / 60.0)
+		if sim.ended:
+			break
+	_check(sim.ended and sim.pause_reason == "", "Arm injury verification bout continues automatically to a finish")
 
 func _test_lethal_scenario() -> void:
 	var sim = Sim.new()

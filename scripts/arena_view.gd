@@ -80,13 +80,18 @@ func _draw_fighter(f: Dictionary, ground: float, w: float) -> void:
 		lean = 32.0
 	elif pose == "retreat":
 		lean = -9.0
+	elif pose == "bow":
+		lean = 19.0
 	var shoulder := Vector2(x + lean, y - 103)
 	var hip := Vector2(x, y - 62)
 	var head := Vector2(x + lean * 0.5, y - 139)
+	if pose == "bow":
+		head.y += 7.0
 	# Feet remain planted against the dojo floor; injured legs shorten their stride.
 	var leg_spread := 22.0 if str(f.injury) != "足を引きずる" else 9.0
-	var left_foot := Vector2(x - leg_spread, y)
-	var right_foot := Vector2(x + leg_spread, y - (6.0 if pose in ["advance", "retreat"] else 0.0))
+	var stride := sin(float(sim.elapsed) * 13.0 + float(side) * PI) * 9.0 if pose in ["advance", "retreat"] else 0.0
+	var left_foot := Vector2(x - leg_spread + stride, y)
+	var right_foot := Vector2(x + leg_spread - stride, y - (6.0 if pose in ["advance", "retreat"] else 0.0))
 	var left_knee := Vector2(x - 12, y - 31)
 	var right_knee := Vector2(x + 12, y - 32)
 	if pose == "fall":
@@ -127,6 +132,8 @@ func _draw_fighter(f: Dictionary, ground: float, w: float) -> void:
 		hand = front_shoulder + Vector2(dir*59, 4)
 	elif pose == "hit":
 		hand = front_shoulder + Vector2(-dir*22, 18)
+	elif pose == "bow":
+		hand = front_shoulder + Vector2(dir*8, 34)
 	elif pose in ["guard", "advance", "retreat", "recover"]:
 		hand = front_shoulder + Vector2(dir*26, -9)
 	elif pose == "blunt":
@@ -134,6 +141,8 @@ func _draw_fighter(f: Dictionary, ground: float, w: float) -> void:
 	var other_hand := back_shoulder + Vector2(dir*8, 30)
 	if pose in ["cut", "thrust", "draw", "blunt"]:
 		other_hand = hand + Vector2(-dir*9, 7)
+	elif pose == "bow":
+		other_hand = back_shoulder + Vector2(-dir*8, 34)
 	if str(f.injury) == "片手持ち":
 		other_hand = back_shoulder + Vector2(-dir*6, 46)
 	draw_line(shoulder + Vector2(-dir*10,0), back_shoulder, skin, 9)

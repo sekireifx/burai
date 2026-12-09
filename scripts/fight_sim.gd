@@ -58,9 +58,7 @@ func start(seed: int, is_wooden: bool, player: Dictionary, opponent: Dictionary,
 		b.name = "足運びの若手"
 	elif scenario == "arm_wound":
 		a.wounds["right_arm"] = 46.0
-		a.injury = "片手持ち"
-		a.dominant = "left"
-		_add_event("右腕に古傷。両手持ちが弱まっている", 0)
+		_add_event("右腕の古傷がうずく。両手で刀を支える", 0)
 	elif scenario in ["fake_surrender", "real_surrender"]:
 		surrender_offer = true
 		surrender_sides = "opponent"
@@ -71,13 +69,11 @@ func start(seed: int, is_wooden: bool, player: Dictionary, opponent: Dictionary,
 	if scenario == "first_blood":
 		fighters[0].skill = 100
 		fighters[0].power = 100
-		fighters[0].x = 292.0
 		fighters[1].skill = 22
 		fighters[1].reflex = 20
-		fighters[1].x = 422.0
-		fighters[1].phase = "recovery"
-		fighters[1].timer = 5.0
-		fighters[1].guard = false
+		fighters[1].phase = "ready"
+		fighters[1].timer = 0.0
+		fighters[1].guard = true
 	elif scenario == "arm_wound":
 		_add_event("腕の負傷が動きに影響する", 0)
 	initial_state = fighters.duplicate(true)
@@ -106,6 +102,10 @@ func advance(real_delta: float, speed: float = 1.0) -> void:
 
 func _step(dt: float) -> void:
 	elapsed += dt
+	if scenario == "arm_wound" and elapsed >= 1.5 and fighters[0].injury == "":
+		fighters[0].injury = "片手持ち"
+		fighters[0].dominant = "left"
+		_add_event("右腕の古傷が悪化。両手を離し、左手の片手持ちに移る", 0)
 	if elapsed >= 300.0:
 		var score_a := float(fighters[0].skill + fighters[0].posture + fighters[0].stamina) - float(fighters[0].blood) - _total_wounds(fighters[0]) * 0.35
 		var score_b := float(fighters[1].skill + fighters[1].posture + fighters[1].stamina) - float(fighters[1].blood) - _total_wounds(fighters[1]) * 0.35
@@ -181,7 +181,7 @@ func _ai_decide(f: Dictionary, foe: Dictionary) -> void:
 		var step := (24.0 + float(f.feet) * 0.24) * (0.52 if float(f.stamina) < 25.0 else 1.0)
 		if str(f.injury) == "足を引きずる":
 			step *= 0.42
-		f.x = clampf(float(f.x) + direction * step * FIXED_STEP, 180.0, 540.0)
+		f.x = clampf(float(f.x) + direction * step * 0.12, 180.0, 540.0)
 		f.phase = "ready"
 		f.pose = "advance"
 		f.action = "間合いを詰める"
@@ -274,7 +274,7 @@ func _resolve_strike(attacker: Dictionary, defender: Dictionary) -> void:
 		if float(defender.wounds.left_arm) + float(defender.wounds.right_arm) >= 75.0:
 			defender.dominant = "left" if float(defender.wounds.left_arm) < float(defender.wounds.right_arm) else "right"
 		hit_count += 1
-		if int(defender.side) == 1 and (float(defender.blood) >= 55.0 or _total_wounds(defender) >= 90.0) and rng.randf() < 0.42:
+		if scenario != "arm_wound" and int(defender.side) == 1 and (float(defender.blood) >= 55.0 or _total_wounds(defender) >= 90.0) and rng.randf() < 0.42:
 			surrender_offer = true
 			surrender_sides = "opponent"
 			surrender_fake = rng.randf() < 0.12
@@ -317,8 +317,8 @@ func _finish(winner_side: int, reason: String) -> void:
 	pause_reason = ""
 	pending.clear()
 	var loser: int = 1 - winner_side
-	fighters[loser].pose = "fall"
-	fighters[loser].action = "倒れる"
+	fighters[loser].pose = "bow" if wooden else "fall"
+	fighters[loser].action = "一礼" if wooden else "倒れる"
 	fighters[winner_side].pose = "guard"
 	fighters[winner_side].action = "勝者"
 	result = "%s 勝利 — %s" % [fighters[winner_side].name, reason]

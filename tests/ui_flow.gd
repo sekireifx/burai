@@ -11,6 +11,24 @@ func _run() -> void:
 	root.add_child(app)
 	await process_frame
 	_check(app.current_page == "intro", "Fresh install opens the creation screen")
+	var entry_labels: Array[String] = []
+	for child in app.content.get_children():
+		if child is Button:
+			entry_labels.append(child.text)
+	_check(entry_labels.has("木刀戦を見る") and entry_labels.has("真剣勝負を見る"), "Entry exposes both direct battle buttons")
+	var saved_before_demo: Dictionary = app.world.duplicate(true)
+	app._start_demo("wooden", "standard", "木刀戦")
+	_check(app.current_page == "fight" and app.sim.seed_value == 8128, "Wooden demo starts from the actual entry flow with a fixed seed")
+	for _i in range(60 * 60):
+		app.sim.advance(1.0 / 60.0)
+		if app.sim.ended:
+			break
+	app._finish_bout()
+	_check(app.current_page == "result" and app.world == saved_before_demo, "Demo completes without modifying the saved world")
+	app._rematch_demo()
+	_check(app.current_page == "fight", "Demo rematch enters another battle")
+	app._return_to_demo_entry()
+	_check(app.current_page == "intro", "Demo return control opens the entry")
 	app._create_player("試作太郎", 18)
 	_check(app.current_page == "hub" and app.world.location == "江戸", "New swordsman starts safely in Edo")
 	var skill_before: int = int(app.world.player.skill)
@@ -43,7 +61,9 @@ func _run() -> void:
 	app = MainScene.instantiate()
 	root.add_child(app)
 	await process_frame
-	_check(app.current_page == "surrender" and app.sim.pause_reason == "opponent_surrender", "Reload restores the stopped surrender decision")
+	_check(app.current_page == "intro" and app.world.player.name == "試作太郎", "Reload returns to demo entry and preserves the saved world and fight")
+	app._resume_saved_fight()
+	_check(app.current_page == "surrender" and app.sim.pause_reason == "opponent_surrender", "Saved-fight entry restores the stopped surrender decision")
 	app._resolve_surrender("spare")
 	_check(not app.world.player.is_empty() and app.world.get("active_fight", {}).is_empty(), "Accepted surrender clears the active fight and preserves the swordsman")
 	app._start_fight("duel", "standard")

@@ -22,29 +22,24 @@ var save_clock := 0.0
 var sound_enabled := true
 var sound_players: Dictionary = {}
 var last_event_serial := 0
+var demo_mode := false
+var demo_label := ""
+var demo_scenario := "standard"
+var browser_publish_clock := 0.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_load_world()
 	_build_shell()
 	_setup_audio()
-	if world.get("player", {}).is_empty():
-		_show_intro()
-	elif not world.get("active_fight", {}).is_empty():
-		sim = SIM_SCENE.new()
-		sim.restore(world.active_fight)
-		fight_kind = "wooden" if sim.wooden else "duel"
-		fight_scenario = sim.scenario
-		if sim.pause_reason == "opponent_surrender":
-			_show_surrender()
-		elif sim.pause_reason == "manual":
-			_show_pause()
-		else:
-			_show_fight()
-	else:
-		_show_hub()
+	_show_intro()
 
 func _process(delta: float) -> void:
+	if OS.has_feature("web"):
+		browser_publish_clock += delta
+		if browser_publish_clock >= 0.08:
+			browser_publish_clock = 0.0
+			_publish_browser_state()
 	if sim == null or current_page not in ["fight", "pause", "surrender"]:
 		return
 	if current_page == "fight":
@@ -158,6 +153,19 @@ func _clear_content() -> void:
 		child.queue_free()
 	arena = null
 	_update_header()
+	_publish_browser_state()
+
+func _publish_browser_state() -> void:
+	if not OS.has_feature("web") or not Engine.has_singleton("JavaScriptBridge"):
+		return
+	var state := {"page":current_page, "demo":demo_mode, "scenario":demo_scenario}
+	if sim != null:
+		state["elapsed"] = sim.elapsed
+		state["ended"] = sim.ended
+		state["result"] = sim.result
+		state["events"] = sim.events.duplicate(true)
+		state["injury"] = str(sim.fighters[0].injury) if sim.fighters.size() > 0 else ""
+	JavaScriptBridge.eval("window.__BURAI_STATE = " + JSON.stringify(state))
 
 func _section(text: String) -> Label:
 	var label := Label.new()
@@ -208,6 +216,18 @@ func _button_style(color: Color) -> StyleBoxFlat:
 func _show_intro() -> void:
 	current_page = "intro"
 	_clear_content()
+	_section("自動剣戟デモ")
+	_text("二人の剣士が間合いを測り、攻防の末に決着する様子を観戦できます。")
+	_button("木刀戦を見る", func(): _start_demo("wooden", "standard", "木刀戦"))
+	_button("真剣勝負を見る", func(): _start_demo("duel", "first_blood", "真剣勝負"))
+	_button("腕負傷の確認戦を見る", func(): _start_demo("duel", "arm_wound", "腕負傷の確認戦"))
+	if not world.get("active_fight", {}).is_empty():
+		_button("保存済みの試合へ戻る", _resume_saved_fight)
+	elif not world.get("player", {}).is_empty():
+		_button("保存済みの世界へ", _show_hub)
+	if not world.get("player", {}).is_empty() or not world.get("active_fight", {}).is_empty():
+		return
+	_section("剣豪の生涯（従来の試作）")
 	_section("一振り目の前に")
 	_text("架空の江戸。名を持つ前の若い剣士として、道場から旅へ出る。稽古は木刀で、決闘は真剣で。命を落とした剣豪は戻らない。")
 	player_name_input = LineEdit.new()
@@ -226,6 +246,19 @@ func _show_intro() -> void:
 	_button("剣士として生きる", func(): _create_player(player_name_input.text.strip_edges(), int(age.value)))
 	_section("この試作について")
 	_text("時間は連続して進み、プレイヤーは戦闘中に攻撃入力をしない。間合い、動き出し、受け、負傷から勝敗が決まる。")
+
+func _resume_saved_fight() -> void:
+	sim = SIM_SCENE.new()
+	sim.restore(world.active_fight)
+	fight_kind = "wooden" if sim.wooden else "duel"
+	fight_scenario = sim.scenario
+	demo_mode = false
+	if sim.pause_reason == "opponent_surrender":
+		_show_surrender()
+	elif sim.pause_reason == "manual":
+		_show_pause()
+	else:
+		_show_fight()
 
 func _create_player(name: String, age: int) -> void:
 	if name.is_empty():
@@ -423,6 +456,7 @@ func _show_scenarios() -> void:
 	_button("宿場へ戻る", _show_hub)
 
 func _start_fight(kind: String, scenario: String) -> void:
+	demo_mode = false
 	fight_kind = kind
 	fight_scenario = scenario
 	fight_speed = 1.0
@@ -446,15 +480,36 @@ func _start_fight(kind: String, scenario: String) -> void:
 	_save_world()
 	_show_fight()
 
+func _start_demo(kind: String, scenario: String, label: String) -> void:
+	demo_mode = true
+	demo_label = label
+	demo_scenario = scenario
+	fight_kind = kind
+	fight_scenario = scenario
+	fight_speed = 1.0
+	prompt_shown = false
+	handling_result = false
+	save_clock = 0.0
+	var player := {"name":"若き剣士", "skill":100 if scenario in ["first_blood", "arm_wound"] else 72, "power":100 if scenario in ["first_blood", "arm_wound"] else 70, "feet":70, "reflex":68, "reading":65, "stance":"中段"}
+	var opponent := {"name":"道場の相手", "skill":65, "power":66, "feet":62, "reflex":58, "reading":55, "stance":"中段"}
+	if scenario == "first_blood":
+		opponent = {"name":"挑戦者", "skill":22, "power":30, "feet":48, "reflex":30, "reading":25, "stance":"上段"}
+	elif scenario == "arm_wound":
+		opponent = {"name":"道場の相手", "skill":38, "power":40, "feet":45, "reflex":40, "reading":40, "stance":"中段"}
+	sim = SIM_SCENE.new()
+	var fixed_seed: int = 8128 if kind == "wooden" else int({"first_blood":20261209, "arm_wound":9217}.get(scenario, 1))
+	sim.start(fixed_seed, kind == "wooden", player, opponent, scenario)
+	_show_fight()
+
 func _show_fight() -> void:
 	current_page = "fight"
 	_clear_content()
 	last_event_serial = sim.event_serial
-	_section("%s　•　%s 対 %s" % ["木刀稽古" if fight_kind == "wooden" else "真剣勝負", sim.fighters[0].name, sim.fighters[1].name])
+	_section("%s　•　%s 対 %s" % [demo_label if demo_mode else ("木刀稽古" if fight_kind == "wooden" else "真剣勝負"), sim.fighters[0].name, sim.fighters[1].name])
 	arena = ARENA_SCENE.new()
 	arena.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	arena.custom_minimum_size = Vector2(0, 560)
-	arena.set_bout(sim, fight_kind == "wooden", str(world.location))
+	arena.set_bout(sim, fight_kind == "wooden", str(world.get("location", "江戸")))
 	content.add_child(arena)
 	var stats := Label.new()
 	stats.name = "FightStatus"
@@ -564,6 +619,9 @@ func _resolve_surrender(choice: String) -> void:
 		_show_fight()
 
 func _finish_bout() -> void:
+	if demo_mode:
+		_show_result(demo_label, sim.result.begins_with(str(sim.fighters[0].name)))
+		return
 	world.erase("active_fight")
 	var player_won := sim.result.begins_with(str(sim.fighters[0].name)) or sim.result.begins_with("助命")
 	var player_survives := player_won or sim.result.begins_with("逃亡成功") or sim.result.begins_with("引き分け") or sim.result.begins_with("降参を受け入れ")
@@ -603,15 +661,34 @@ func _show_result(label: String, player_won: bool) -> void:
 	_clear_content()
 	_section(label + "　—　" + ("生還" if player_won else "落命"))
 	_text(sim.result, 20)
+	if demo_mode:
+		arena = ARENA_SCENE.new()
+		arena.custom_minimum_size = Vector2(0, 500)
+		arena.set_bout(sim, fight_kind == "wooden", "江戸")
+		content.add_child(arena)
+		_text("seed %d　•　経過 %.1f秒" % [sim.seed_value, sim.elapsed], 13)
 	for event in sim.events:
 		_text("%02d:%02d　%s" % [int(event.t) / 60, int(event.t) % 60, event.text], 13)
-	if fight_kind == "wooden":
+	if demo_mode:
+		_text("この試合はデモ専用です。通常のセーブデータは変更していません。")
+	elif fight_kind == "wooden":
 		_text("木刀稽古では生命・出血を扱わない。体勢と息だけが削れる。")
 	elif player_won:
 		_text("部位別の傷は次の戦いに持ち越される。名声 +%d" % (12 - sim.renown_loss))
 	else:
 		_text("剣豪は失われた。刀は宿場で%d日目まで回収できる。" % int(world.lost_sword.expires))
-	_button("世界に戻る", _after_result)
+	if demo_mode:
+		_button("再戦する", _rematch_demo)
+		_button("入口に戻る", _return_to_demo_entry)
+	else:
+		_button("世界に戻る", _after_result)
+
+func _rematch_demo() -> void:
+	_start_demo(fight_kind, demo_scenario, demo_label)
+
+func _return_to_demo_entry() -> void:
+	demo_mode = false
+	_show_intro()
 
 func _after_result() -> void:
 	if world.player.is_empty():
