@@ -1,57 +1,53 @@
 # 実画面剣戟デモ検証記録 — cycle 3
 
 - 日付：2026-12-09 UTC
-- 判定：**未完了。`BURAI_DEMO_COMPLETE`なし。** 実ブラウザが起動せず、4完了条件すべての証拠は揃っていない。
+- 判定：**未完了。`BURAI_DEMO_COMPLETE`なし。** 最新の入口操作失敗に合わせてブラウザ入力スクリプトを修正したが、修正後のChromiumはsandbox制限で起動せず、実ブラウザ確認できていない。
 - Godot：4.7.2 stable (`4.7.2.stable.official.ed1daf0bf`)
-- 対象ビルド：Godot Web Export、リポジトリ内`build/`
-- 実ブラウザ：Playwright同梱 Chromium 1255 headless shell。前回起動したページの画像サイズから実viewport 390×844 CSS px、deviceScaleFactor 1。モバイル/touch context。
-- 必須入口：`node tools/check_combat_demo_web.mjs` → `tools/browser_demo_check.cjs`
+- Web対象：Godot Web Export (`build/`)
+- Browser構成：Playwright同梱 Chromium headless shell 1255。検証スクリプト設定は390×844 CSS px、deviceScaleFactor 1、mobile/touch context。今回のプロセスはページを開く前にChromium起動失敗。
+- 実行入口：`node tools/check_combat_demo_web.mjs`（Playwrightで実ゲームCanvasを操作する `tools/browser_demo_check.cjs` を起動）
 
-## このサイクルの変更と再実行
+## 今回の修正
 
-前回の再失敗は木刀再戦後に`page: "result"`のまま、シミュレーションelapsed 14.93秒で「入口に戻る」を待ってタイムアウトしたもの。固定タップ座標が、可変長の結果ログとScrollContainerの位置に合わなかった。修正として`main.gd`から実ゲーム上のボタン名・表示位置をWeb検証stateに公開し、Playwrightは対象ボタンの実位置を追って可視範囲へスクロール後にタップするよう変更した。Canvasや戦闘状態のモックは行わない。
+受領した最新失敗は `Game button never entered the visible tap area: 木刀戦を見る`。検証ループがボタンの可視領域を得られないまま終了していた。canvasのbounding boxを操作ごとに再取得し、ゲームが公開するButton位置でマウスクリック、未遷移時はタッチtapを試すよう変更した。対象が画面端にあるときはcanvas中央でwheel入力を送り、ボタン位置を再読込する。失敗メッセージには直近座標履歴とstateを含める。ゲーム状態、Canvas描画、FightSimはモックしない。
 
-`./tools/test.sh`と`./tools/export_web.sh`を再実行した。Playwrightの必須入口`node tools/check_combat_demo_web.mjs`は引き続きページを開く前にChromium起動失敗（`content/browser/sandbox_host_linux.cc:41`、`Operation not permitted (1)`、SIGTRAP）。`--no-sandbox --disable-setuid-sandbox --disable-dev-shm-usage`でも同じ制約で失敗した。修正版タップ、再戦、真剣戦、腕負傷戦は未確認。Godotはnetwork listenとeditor settings保存にもsandbox関連エラーを出すが、Headless testは完了し、Web Export成果物も生成された。
+## シナリオ別結果
 
-## シナリオ・検証結果
-
-| シナリオ/項目 | 結果 | 根拠と限界 |
+| 確認項目 | 結果 | 実測内容 |
 |---|---|---|
-| Godot import/起動、FightSim、UI/save-flow | PASS | 今回`./tools/test.sh`成功。Godot editorのimport・5秒起動、`BURAI_TESTS_PASS`、`BURAI_UI_FLOW_PASS`。 |
-| ブラウザ操作のボタン解決 | 実装済み・未実行 | `scripts/main.gd`がボタン名とviewport内位置を公開し、Playwrightが画面内位置を使う。Chromium起動制限で操作の有効性は未検証。 |
-| Web Export | 出力あり・警告あり | `./tools/export_web.sh`は出力を生成したが、sandbox由来のnetwork listen失敗とeditor設定保存エラーを記録。ブラウザ実行の証明ではない。 |
-| 入口→木刀戦開始 | PASS（過去の実ブラウザ実行） | 390×844のCanvas画像に入口から開始した木刀戦が写る。再現シード8128。 |
-| 入口「真剣勝負を見る」から開始 | UNRUN（実ブラウザ） | 最初の木刀戦後、再戦操作の誤りでブラウザ実行が止まった。 |
-| 木刀・構え | PASS（過去の実ブラウザ実行） | `wooden-guard.png`。対戦者2人、武器、間合い、道場が描画されている。 |
-| 木刀・攻防 | PASS（過去の実ブラウザ実行） | `wooden-exchange.png`。踏み込みと武器の接触状態が描画されている。 |
-| 木刀・決着 | PASS（過去の実ブラウザ実行） | `wooden-finish.png`。結果画面に「若き剣士 勝利 — 稽古の一本」、決着後の両者と試合ログが写る。画像は実際のGodot Canvasから撮影された。 |
-| 木刀・再戦 | FAIL（過去の実ブラウザ実行） | 最新失敗は`page: result`, `ended: true`, elapsed 14.93秒で入口復帰待ちがtimeout。固定座標が可変長ログとスクロール位置に合っていなかった。ボタン位置追跡へ修正したが未実行。 |
-| 木刀・入口復帰 | PASS（過去の誤操作中に到達） | 上記失敗ログは実際に入口画面へ戻った状態を示す。ただし意図した手順での復帰操作と再戦後の確認ではないため、全条件を満たす証拠にはしない。 |
-| 真剣戦・入口から有効打・転倒・決着 | UNRUN（修正版フロー） | 前回実行は木刀再戦で停止。ソース/ロジック試験のみ。画像なし。 |
-| 腕負傷戦・両手から片手への画面遷移・完走 | UNRUN（実ブラウザ） | FightSim試験で負傷遷移と完走はPASS。画面画像なし。 |
-| ボタン位置追跡タッチtap・再戦後完走・page errors | UNRUN | 修正版Chromium起動前停止。 |
-| 実機iOS/Android | UNRUN | 実機なし。 |
+| Godot import・headless起動 | PASS | `./tools/test.sh`でGodot 4.7.2 editor importと起動を実行。sandboxによるnetwork listenエラー表示あり。 |
+| FightSimロジック試験 | PASS | `BURAI_TESTS_PASS: wooden, pause, fake surrender, replay, lethal scenario`。木刀非致死、固定step再現、負傷・真剣決着など。画面確認ではない。 |
+| UI/save-flow試験 | PASS | `BURAI_UI_FLOW_PASS: demo entry, creation, suspend/resume, permadeath, sword recovery, retirement, title, aging`。UIメソッド試験であり実ブラウザフローではない。 |
+| Node構文 | PASS | `node --check tools/browser_demo_check.cjs`、`node --check tools/check_combat_demo_web.mjs`。 |
+| 最新の入口→木刀操作 | FAIL | 受領ログで「木刀戦を見る」が可視タップ領域に入らず終了。今回その入力ループを修正した。 |
+| 修正後の実ブラウザ入口 | FAIL / 起動前 | 再実行時Chromiumが`content/browser/sandbox_host_linux.cc:41`の`Operation not permitted`でSIGTRAP終了。Canvas/page描画前で、修正を検証できず。 |
+| 入口→木刀戦・決着 | PASS（過去の部分確認） | 過去の実Playwright実行で到達。今回の入力修正・再戦フロー確認には数えない。 |
+| 木刀の再戦→決着→入口復帰→再完走 | UNRUN | 実ブラウザ未実施。 |
+| 入口→真剣勝負、有効打、敗者の転倒 | UNRUN | 今回のブラウザはCanvas表示前に停止。 |
+| 腕負傷戦の両手持ち→片手持ち→決着 | UNRUN | FightSim試験のみPASS。実画面の遷移未確認。 |
+| 真剣戦の再戦・入口復帰・再完走 | UNRUN | 実ブラウザ未実施。 |
+| JavaScript page errorなし | UNRUN | ページが起動していない。 |
+| 実機iOS / Android・実タッチ端末 | UNRUN | 実機未使用。Playwright contextのtouch設定は実端末試験ではない。 |
 
-## 保存済みスクリーンショット
+## スクリーンショット
 
-以下は前回の実Playwright/Chromium実行で保存された390×844 PNG。全画像を開いて確認し、木刀の構え・攻防・決着として保持した。空のCanvasやモック画像ではない。真剣戦と負傷遷移はまだない。
+以下は以前の実ブラウザ実行で保存済みの画像で、今回の失敗後に撮影したものではない。実際のCanvasと剣士を含み、各390×844 PNG。
 
-- [wooden-guard.png](screenshots/wooden-guard.png) — 構えと間合い
-- [wooden-exchange.png](screenshots/wooden-exchange.png) — 踏み込みと攻防
-- [wooden-finish.png](screenshots/wooden-finish.png) — 一本後の勝利表示と結果ログ
+- `docs/screenshots/wooden-guard.png` — 木刀戦の構え、全身、足元、武器、間合い。
+- `docs/screenshots/wooden-exchange.png` — 木刀戦の踏み込みと攻防。
+- `docs/screenshots/wooden-finish.png` — 木刀戦の決着表示。
 
-今回の修正版を起動前にChromiumが拒否したため、以下の期待画像は未生成：`shinken-guard.png`、`shinken-exchange.png`、`shinken-finish.png`、`arm-two-handed.png`、`arm-one-handed-transition.png`、`arm-finish.png`。
+今回新規撮影した画像はなし。未取得：`shinken-guard.png`、`shinken-exchange.png`、`shinken-finish.png`、`arm-two-handed.png`、`arm-one-handed-transition.png`、`arm-finish.png`、再戦後の完走画像。
 
-## 今回のコマンド結果
+## 実行コマンドと結果
 
-- `./tools/test.sh` — PASS（Godot 4.7.2 import、main scene起動、FightSim、UI/save-flow）
-- `./tools/export_web.sh` — Web出力生成。Godot editor settings保存とネットワークlistenでsandbox関連エラー表示あり。ブラウザ確認は別扱い。
-- `node --check tools/browser_demo_check.cjs` — PASS
-- `node --check tools/check_combat_demo_web.mjs` — PASS
-- `node tools/check_combat_demo_web.mjs` — FAIL（Chromium sandbox起動拒否。ページ表示前）
-- `node -e "...chromium.launch(... --no-sandbox ...)"` — FAIL（同じChromium `sandbox_host_linux.cc:41` / `Operation not permitted`）
-- 共有Cloud Desktop/GUI操作ツール — このチャットでは提供されず。ローカルのChromium/Firefox実行ファイルも見つからなかった。ブラウザ制限を迂回する設定変更はしていない。
+- `node --check tools/browser_demo_check.cjs && node --check tools/check_combat_demo_web.mjs` — PASS。
+- `./tools/test.sh` — PASS。sandbox由来のGodot network listen診断あり。
+- `node tools/check_combat_demo_web.mjs` — FAIL。Chromium headless shell 1255が`Operation not permitted`でpage load前に停止。今回の修正後も実ブラウザ試験は未達。
+- Web Export、手動ブラウザ起動、iOS/Android実機試験 — 今回UNRUN。
 
 ## 次の具体的作業
 
-実ブラウザを起動できるBURAI環境で`node tools/check_combat_demo_web.mjs`を再実行する。今回追加した実ボタン位置追跡で、入口から木刀開始・決着・再戦完走・入口復帰を通し、その後真剣勝負と腕負傷の遷移・完走を検証する。guard/exchange/finishおよび両手・片手画像を`docs/screenshots/`へ保存する。4条件を通常の入口操作と画像で確認できるまで未完了を維持する。
+1. burai-dev専用のChromium起動可能な環境で、Web Export後に`node tools/check_combat_demo_web.mjs`を再実行し、入口ボタン座標とスクロール修正を確認する。
+2. 通常の入口から3シナリオを順に完走し、真剣の攻防・決着、腕負傷の両手から片手への変化を実画面で確かめ、上記ファイル名でスクリーンショットを保存する。
+3. 木刀・真剣の再戦完走、入口復帰、復帰後の別試合完走とpage errorなしを実ブラウザで確認する。4条件の実画面証拠がそろうまで未完了を維持する。

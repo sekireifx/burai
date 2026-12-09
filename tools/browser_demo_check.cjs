@@ -23,9 +23,17 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     await page.locator('canvas').waitFor({ state: 'visible', timeout: 30000 });
     await page.waitForFunction(() => window.__BURAI_STATE?.page === 'intro', null, { timeout: 30000 });
     const canvas = page.locator('canvas');
-    const box = await canvas.boundingBox();
-    if (!box || box.width < 250 || box.height < 500) throw new Error(`Unexpected game canvas bounds: ${JSON.stringify(box)}`);
-    const click = async (x, y) => page.touchscreen.tap(box.x + box.width * x, box.y + box.height * y);
+    const initialBox = await canvas.boundingBox();
+    if (!initialBox || initialBox.width < 250 || initialBox.height < 500) throw new Error(`Unexpected game canvas bounds: ${JSON.stringify(initialBox)}`);
+    const canvasBox = async () => {
+      const current = await canvas.boundingBox();
+      if (!current) throw new Error('Game canvas disappeared');
+      return current;
+    };
+    const click = async (x, y) => {
+      const box = await canvasBox();
+      await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
+    };
     const waitState = async (predicate, description, timeout = 60000) => {
       try { await page.waitForFunction(predicate, null, { timeout }); }
       catch { throw new Error(`Timed out waiting for ${description}; state=${JSON.stringify(await page.evaluate(() => window.__BURAI_STATE))}`); }
@@ -36,18 +44,37 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
       if (fs.statSync(file).size < 12000) throw new Error(`Screenshot appears empty: ${name}`);
     };
     const clickButton = async text => {
+      const buttonHistory = [];
       for (let attempt = 0; attempt < 24; attempt++) {
         const button = await page.evaluate(label => window.__BURAI_STATE?.buttons?.find(item => item.text === label), text);
         if (!button) throw new Error(`Game button not published: ${text}; state=${JSON.stringify(await page.evaluate(() => window.__BURAI_STATE))}`);
-        if (button.visible && button.y >= 0.10 && button.y <= 0.92) {
+        const box = await canvasBox();
+        buttonHistory.push({ visible: button.visible, x: button.x, y: button.y });
+        if (button.visible && button.y >= 0.04 && button.y <= 0.96) {
           await click(button.x, button.y);
-          return;
+          // Canvas input can be delayed while Godot Web processes a resize or
+          // the previous scene is being freed. Confirm that the real game has
+          // removed/replaced this control before continuing; retry the same
+          // visible control if no UI transition occurred.
+          await wait(700);
+          let stillPublished = await page.evaluate(label => window.__BURAI_STATE?.buttons?.some(item => item.text === label), text);
+          if (stillPublished) {
+            const tapBox = await canvasBox();
+            await page.touchscreen.tap(tapBox.x + tapBox.width * button.x, tapBox.y + tapBox.height * button.y);
+            await wait(700);
+            stillPublished = await page.evaluate(label => window.__BURAI_STATE?.buttons?.some(item => item.text === label), text);
+          }
+          if (!stillPublished) return;
         }
-        await page.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.82);
-        await page.mouse.wheel(0, button.y > 0.92 ? 280 : -280);
-        await wait(160);
+        // Scroll over the center of the actual canvas so Godot's ScrollContainer
+        // receives the wheel event, then re-read the button's viewport position.
+        const scrollBox = await canvasBox();
+        await page.mouse.move(scrollBox.x + scrollBox.width * 0.5, scrollBox.y + scrollBox.height * 0.72);
+        await page.mouse.wheel(0, button.y > 0.50 ? 260 : -260);
+        await wait(180);
       }
-      throw new Error(`Game button never entered the visible tap area: ${text}`);
+      const state = await page.evaluate(() => window.__BURAI_STATE);
+      throw new Error(`Game button did not become tappable: ${text}; recent=${JSON.stringify(buttonHistory.slice(-6))}; state=${JSON.stringify(state)}`);
     };
 
     // Entry screen's first two controls are the wooden and lethal bout buttons.

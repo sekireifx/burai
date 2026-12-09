@@ -34,3 +34,15 @@
 
 - cycle 2の最新失敗（木刀決着後のresult画面で入口復帰待ちtimeout）を記録。固定viewport比率tapではなく、実ゲームのボタン位置から操作するようWeb検証stateとPlaywrightを変更。
 - `./tools/test.sh`、Web Export、Node構文確認は通過。実Chromiumはsandbox初期化の`Operation not permitted`でページを開けず、修正版操作と真剣・腕負傷画像は未確認。デモ未完了。
+
+## 0.1.5 — 入口入力失敗の検出と再試行
+
+- cycle 3最新失敗（入口の木刀ボタン入力後もintroに留まる）を検証記録へ追加。
+- Playwrightは実ボタン位置でマウスクリックし、画面遷移でボタンが消えることを確認する。遷移しない場合はタッチ入力を再試行する。
+- `./tools/test.sh` PASS。必須ブラウザ確認はChromium sandboxの`Operation not permitted`で起動前停止し、入力修正は未確認。デモ未完了。
+
+## 0.1.6 — 可視領域入力失敗の診断
+
+- 最新のPlaywright失敗「木刀戦を見る」が可視タップ領域に入らない問題を受け、canvas実寸・公開ボタン位置の再取得とcanvas中央へのスクロールを追加。失敗時に座標履歴とstateを記録。
+- Node構文確認と`./tools/test.sh`はPASS。Chromiumはsandboxの`Operation not permitted`で起動前停止したため、修正版のブラウザ操作、真剣・腕負傷・再戦は未確認。
+- `docs/DEMO_VALIDATION.md`に実測、過去の木刀画像、未実施項目、次の作業を記録。デモ未完了。
