@@ -2,8 +2,9 @@
 
 - 更新日：2026-12-09
 - 状態：ユーザーから戦闘画面未実装を指摘され、前回の完了扱いを撤回。今回の実画面自動剣戟デモを再開。共有VMのMMAランナーは停止状態。
-- 環境：Azure VM `mma-dev-01`、新規ユーザー`burai-dev`、Godot 4.7.2 stable。MMAユーザー・プロジェクトと分離。
-- プロジェクト：`/home/burai-dev/projects/burai`。GitHub Private `sekireifx/burai`の`main`へpush済み。専用SSH Deploy Keyを使用。BURAI専用Codexログインは未実施。
+- 環境：Azure VM `mma-dev-01`、新規ユーザー`burai-dev`、Godot 4.7.2 stable。MMAユーザー・プロジェクトと分離。MMA runner `active=false`のまま。
+- プロジェクト：`/home/burai-dev/projects/burai`。GitHub Private `sekireifx/burai`の`main`へpush済み。専用SSH Deploy Keyを使用。今回の指示を`docs/DEMO_PROMPT.md`へ保存済み。
+- BURAI runner：`/home/burai-dev/.local/lib/burai-runner/runner.py`と`~/.local/bin/burai-{start,status,logs,stop,resume}`を作成。`gpt-6-luna / medium`固定、ChatGPTログイン必須、APIキー環境変数を除去、72h/48 cycle上限、単一flock、資源監視、実テスト後に`feature/combat-demo`へcheckpoint/push。
 
 ## 実装済み
 
@@ -22,6 +23,7 @@
 - `godot --headless --path . --script res://tests/run_tests.gd`：BURAI_TESTS_PASS。
 - `godot --headless --path . --script res://tests/ui_flow.gd`：BURAI_UI_FLOW_PASS。
 - `bash tools/test.sh`：上記全検証をクリーンな一時ユーザーデータ領域で再実行し、全件通過。実行後のGodotプロセス残留なし。
+- 専用runnerのPython構文検査・tmux自己検査：通過。BURAIユーザー領域へPlaywrightとChromiumを個別導入し、390×844ブラウザのsmoke check通過。
 - 初回コミット`f958bfe`を含む開発履歴をPrivateリポジトリ`sekireifx/burai`の`main`へpush済み。Web Export設定追加コミット`87d5598`。
 - Godot 4.7.2公式Web Exportテンプレートを導入して`build/index.html`等を生成。初回ブラウザ確認で日本語フォント欠落を発見し、Noto Sans JP（SIL OFL）を同梱、画面文字列にも適用。
 - Web起動・新規開始画面のみを目視確認した。試合を見せるものではないため、現プレビューは停止。
@@ -29,5 +31,5 @@
 
 ## 次の作業
 
-1. BURAI専用の自律ランナーを作成し、独立したChatGPT認証後、指示を渡して起動。
+1. BURAI専用ユーザーにChatGPT device authを完了し、`burai-start`で指示を実行。
 2. 実ブラウザ入口から試合を再生し、構え・攻防・決着と片手持ち変化を目視できるまで修正。

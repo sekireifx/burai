@@ -48,6 +48,20 @@ python3 -m http.server 8080 --directory build
 
 このリポジトリはPrivateのまま保ちます。試作のWebビルドをこのPC上で試す場合は、`build/`を転送してローカルHTTPサーバーから開きます。公開ホスティングは設定していません。
 
+## 自律ランナー
+
+VM上のBURAI専用ユーザー`burai-dev`で以下を実行します。
+
+```sh
+burai-start
+burai-status
+burai-logs
+burai-stop
+burai-resume
+```
+
+ランナーは`gpt-6-luna / medium`を固定し、ChatGPT認証のみを使います。APIキー、MMAのCodex認証、MMAリポジトリ・ランナーは使用しません。1回の起動は最大48サイクルまたは72時間で、各サイクル後に連続テストを行い、作業ブランチへcheckpoint/pushします。
+
 ## 主なファイル
 
 - `scripts/fight_sim.gd` — 60Hz自動剣戟、位置・間合い、攻防、負傷・出血、seed再現、スナップショット
