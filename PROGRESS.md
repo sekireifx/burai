@@ -3,7 +3,7 @@
 - 更新日：2026-12-09
 - 状態：初回プレイアブル試作の主要フローを実装。共有VMのMMAランナーは停止状態。
 - 環境：Azure VM `mma-dev-01`、新規ユーザー`burai-dev`、Godot 4.7.2 stable。MMAユーザー・プロジェクトと分離。
-- プロジェクト：`/home/burai-dev/projects/burai`。GitHub Private `sekireifx/burai`の`main`へpush済み。専用SSH Deploy Keyを使用。
+- プロジェクト：`/home/burai-dev/projects/burai`。GitHub Private `sekireifx/burai`の`main`へpush済み。最新コミット`d52b6c5`。専用SSH Deploy Keyを使用。
 
 ## 実装済み
 
@@ -23,11 +23,11 @@
 - `godot --headless --path . --script res://tests/ui_flow.gd`：BURAI_UI_FLOW_PASS。
 - `bash tools/test.sh`：上記全検証をクリーンな一時ユーザーデータ領域で再実行し、全件通過。実行後のGodotプロセス残留なし。
 - 初回コミット`f958bfe`を含む開発履歴をPrivateリポジトリ`sekireifx/burai`の`main`へpush済み。Web Export設定追加コミット`87d5598`。
-- Godot 4.7.2公式Web Exportテンプレートを導入して`build/index.html`等を生成（合計約39 MB）。Export presetを追加しPrivate `main`へpush済み。
-- ユーザーは公開URLではなくPC上のローカルプレイを希望。ビルドをPCへ転送後、ブラウザ起動を確認する。
+- Godot 4.7.2公式Web Exportテンプレートを導入して`build/index.html`等を生成。初回ブラウザ確認で日本語フォント欠落を発見し、Noto Sans JP（SIL OFL）を同梱、画面文字列にも適用。
+- Noto Sans JP修正後のWeb ExportをWindows PCへ転送し、loopback限定HTTP（127.0.0.1:8888）経由でブラウザ起動・新規開始画面の日本語表示を目視確認。
+- ユーザー希望により公開配信は行わず。ブラウザプレビューをユーザーが遊べる状態で表示。現ビルドはローカルworkspace内の`.burai-preview/`に配置。
 
 ## 次の作業
 
-1. Web buildをユーザーPCでローカルHTTP配信し、ブラウザ上の起動・操作を確認する。
-2. GUI描画キャプチャか実機画面でレイアウトを確認。現VMのGodot headless rendererでは画面キャプチャAPIが利用できない。
-3. 利用可能な表示環境が整い次第、視認性・音量・タッチ操作を確認しROADMAPを更新。
+1. プレイヤーの操作による開始、試合、セーブを追加で確認。必要な改良は私有リポジトリへpush。
+2. タッチ端末と音響を確認し、必要なら表示・操作を調整。
