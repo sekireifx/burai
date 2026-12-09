@@ -33,7 +33,18 @@ Godot 4.7.2をPATHに設定し、プロジェクトルートで実行します�
 ./tools/test.sh
 ```
 
-ロジックテストと、保存・再読込を含むUIフロー試験を順に実行します。画面キャプチャ・実機タッチ・Web Exportはこの試作では検証していません。詳細は[KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)を参照してください。
+ロジックテストと、保存・再読込を含むUIフロー試験を順に実行します。画面キャプチャ・実機タッチと、ブラウザ上でのWebビルドのプレイ確認は未実施です。詳細は[KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)を参照してください。
+
+## ブラウザ版
+
+Godot 4.7.2の公式Web Exportテンプレートを入れ、`export_presets.cfg`から`build/index.html`以下へWebAssembly版を書き出せます。ビルド成果物はGit管理対象外です。静的HTTPサーバーで配信してください（`file://`でHTMLを直接開かないでください）。
+
+```sh
+./tools/export_web.sh
+python3 -m http.server 8080 --directory build
+```
+
+このリポジトリはPrivateのまま保ちます。試作のWebビルドをこのPC上で試す場合は、`build/`を転送してローカルHTTPサーバーから開きます。公開ホスティングは設定していません。
 
 ## 主なファイル
 
