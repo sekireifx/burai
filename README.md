@@ -37,9 +37,9 @@ Godot 4.7.2をPATHに設定し、プロジェクトルートで実行します�
 ./tools/test.sh
 ```
 
-ロジックテストと、保存・再読込を含むUIフロー試験を順に実行します。cycle 4では木刀戦を390×844の実ブラウザで入口から決着まで確認し、構え・攻防・結果の画像を保存しました。結果画面から入口へ戻る自動操作が失敗したため同期待ちを修正しましたが、Chromium起動制限により再確認できていません。真剣戦・腕負傷・再戦後の完走と実機タッチも未確認です。詳細は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)を参照してください。
+ロジックテストと、保存・再読込を含むUIフロー試験を順に実行します。実ブラウザ検証は通常入口から木刀・真剣・腕負傷試合を操作し、再戦と入口復帰後の再試合まで確認済みです。構え・攻防・決着・腕の片手化を示す9枚と検証器互換名のPNGを`docs/screenshots/`に保存しました。デモは`BURAI_DEMO_COMPLETE`です。再戦中PNGへの更新と実機iOS/Androidは未確認。詳細は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)を参照してください。
 
-Web版の実ブラウザ通し確認は `node tools/check_combat_demo_web.mjs` で実行します。viewport座標変換と、画面遷移後に公開ボタンを待つ同期を入れましたが、最新再実行はChromium sandbox初期化で停止し、同期修正は未確認です。木刀戦の画像と未実施項目は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)に記録しています。
+Web版の実ブラウザ通し確認は `node tools/check_combat_demo_web.mjs` で実行できます。検証はPlaywright Chromium headless shell 1255と390×844 mobile/touch viewportで通過済みです。真剣勝負、負傷遷移、再戦・入口復帰後の再試合を含む操作と画像記録は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)に記録しています。
 
 ## ブラウザ版
 

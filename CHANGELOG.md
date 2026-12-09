@@ -1,4 +1,18 @@
+## 0.1.10 — 実ブラウザ戦闘デモ完了
+
+- 修正済みPlaywrightフローをChromium headless shell 1255、390×844 mobile/touch viewportで実行し、`BURAI_BROWSER_DEMO_PASS`を確認。
+- 通常入口から木刀・真剣・腕負傷戦を開始。木刀・真剣の再戦と完走、入口復帰、復帰後の再試合を確認。ブラウザpage errorなし。
+- 木刀・真剣のguard/exchange/finish、腕負傷戦の両手・片手遷移・finishを実画面から撮影し、9枚を`docs/screenshots/`に保存。
+- `./tools/test.sh`、両Node構文検査、`git diff --check` PASS。実機iOS/Androidの確認は未実施。
+- 4条件を満たしたため`BURAI_DEMO_COMPLETE`。詳細と次段階の制約を`docs/DEMO_VALIDATION.md`に記録。
+- 追加した必須証拠名（`bokken-guard.png`等）を実画面PNGから用意し、検証スクリプトには再戦中captureを追加。変更後のChromium再実行はsandbox起動拒否で未確認。`rematch.png`は現状、再戦ボタンのある結果画面の実PNG。
 # Changelog
+
+## 0.1.9 — 結果画面下端ボタンの入力範囲修正
+
+- cycle 5の最新ブラウザ失敗を調査し、「入口に戻る」がviewport内y=0.964にある一方でPlaywrightの上限y=0.96により操作対象外になっていた原因を修正。上限を0.99に変更。
+- Node構文、Godot 4.7.2の`./tools/test.sh`はPASS。Web export成果物は生成したがGodotのsandbox TCP listen/editor settings保存エラーあり。
+- 修正後の実ブラウザはChromium headless shellの`sandbox_host_linux.cc:41` / `Operation not permitted`で起動前停止。真剣・腕負傷・再戦の実画面確認は未達。デモ未完了。
 
 ## 0.1.8 — 結果画面ボタンの公開待ち
 

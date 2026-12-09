@@ -66,7 +66,10 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
         }
         const box = await canvasBox();
         buttonHistory.push({ visible: button.visible, x: button.x, y: button.y });
-        if (button.visible && button.y >= 0.04 && button.y <= 0.96) {
+        // Buttons near the bottom edge are still inside the 720x1280 Godot
+        // viewport. The result page's return control is centered at y=0.964;
+        // excluding the last 4% made the runner scroll forever at its limit.
+        if (button.visible && button.y >= 0.01 && button.y <= 0.99) {
           await click(button.x, button.y);
           // Canvas input can be delayed while Godot Web processes a resize or
           // the previous scene is being freed. Confirm that the real game has
@@ -97,16 +100,19 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     await clickButton('木刀戦を見る');
     await waitState(() => window.__BURAI_STATE?.page === 'fight' && window.__BURAI_STATE?.scenario === 'standard', 'wooden fight from entry');
     await capture('wooden-guard');
+    await capture('bokken-guard');
     await waitState(() => window.__BURAI_STATE?.elapsed >= 1.5, 'wooden exchange time');
     await waitState(() => window.__BURAI_STATE?.events?.some(e => /空を切る|木刀が触れる|退く|払い|斬り|突き/.test(e.text)), 'visible wooden exchange');
     await capture('wooden-exchange');
     await waitState(() => window.__BURAI_STATE?.page === 'result' && window.__BURAI_STATE?.ended, 'wooden finish', 120000);
     await capture('wooden-finish');
+    await capture('bokken-finish');
     // The rematch button is visible at the end of the result panel. Scroll only
     // after the rematch finishes; scrolling first moves the entry button into
     // the same screen coordinate and used to send the test back to the intro.
     await clickButton('再戦する');
     await waitState(() => window.__BURAI_STATE?.page === 'fight' && window.__BURAI_STATE?.scenario === 'standard' && window.__BURAI_STATE?.elapsed < 1, 'wooden rematch');
+    await capture('rematch');
     await waitState(() => window.__BURAI_STATE?.page === 'result' && window.__BURAI_STATE?.ended, 'wooden rematch finish', 120000);
     await clickButton('入口に戻る');
     await waitState(() => window.__BURAI_STATE?.page === 'intro', 'wooden return to entry');
@@ -132,6 +138,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     await capture('arm-two-handed');
     await waitState(() => window.__BURAI_STATE?.injury === '片手持ち', 'one-handed injury transition');
     await capture('arm-one-handed-transition');
+    await capture('arm-injury-one-hand');
     await waitState(() => window.__BURAI_STATE?.page === 'result' && window.__BURAI_STATE?.ended, 'arm injury finish', 120000);
     await capture('arm-finish');
     if (errors.length) throw new Error(`Browser errors: ${errors.join('; ')}`);

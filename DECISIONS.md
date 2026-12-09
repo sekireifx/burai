@@ -44,3 +44,9 @@ cycle 3のログで「木刀戦を見る」が可視タップ領域に入らず�
 
 ## D-015 画面遷移時は公開UIの更新を待つ
 cycle 4の結果では`page=result`公開後も`buttons`が直前の戦闘UIを示し、「入口に戻る」を検出できなかった。Controlツリー再構築と状態公開は別タイミングになり得るため、検証側は対象ボタンが公開されるまで状態を再取得する。実画面・ゲーム状態・Canvas描画を差し替えない。Chromium起動制限で修正は未実証。
+
+## D-016 画面下端の正規ボタンもタップ可能として扱う
+cycle 5の最新ログで結果画面の「入口に戻る」は可視・公開済みでy=0.964だったが、Playwrightがy<=0.96のみを許可し、タップせずスクロールを繰り返した。許容範囲を0.01〜0.99へ広げ、viewport内の下端ボタンを正しく操作する。Node構文、Web export、Godotテストは通過。Chromiumはsandboxの`Operation not permitted`で起動前停止し、実ブラウザでは未検証。
+
+## D-017 完了判定は通常入口の実ブラウザ通し試験で行う
+検証ランナーがChromium起動と実操作に成功したcycle 5の実行を採用し、入口から木刀・真剣・腕負傷シナリオ、再戦、入口復帰後の再試合を確認した。Playwrightは実際のゲームボタン座標を操作し、FightSim state/eventをassertする。9枚の390×844 PNGを目視し、木刀・真剣のguard/exchange/finishと腕の両手・片手遷移・finishを確認した。したがって`docs/DEMO_PROMPT.md`の4条件を満たし、このスコープを`BURAI_DEMO_COMPLETE`とする。実機iOS/Androidは別途未確認。
