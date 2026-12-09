@@ -52,5 +52,6 @@ python3 -m http.server 8080 --directory build
 - `scripts/arena_view.gd` — オリジナルの簡易道場・宿場背景と剣豪の手描きパーツアニメーション
 - `scripts/main.gd` — 剣士作成、一生・旅・稽古・経済、セーブ、戦闘UI
 - `scripts/sfx_synth.gd` — 足音、衣擦れ、木刀・刀の短い合成効果音
+- `assets/fonts/NotoSansJP-VF.ttf` — ブラウザ向け日本語フォント（SIL Open Font License、同梱ライセンス参照）
 - `tests/` — ロジックとセーブを含む統合フローの自動試験
 - `docs/` — 仕様、判断、進捗、既知の制約

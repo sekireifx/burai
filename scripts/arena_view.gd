@@ -1,6 +1,8 @@
 extends Control
 class_name ArenaView
 
+const BURAI_FONT: Font = preload("res://assets/fonts/NotoSansJP-VF.ttf")
+
 var sim: FightSim
 var wooden := false
 var room := "dojo"
@@ -46,7 +48,7 @@ func _draw_room(w: float, h: float) -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(x-16,48),Vector2(x+16,48),Vector2(x+12,82),Vector2(x-12,82)]), Color("a34d35"))
 		draw_circle(Vector2(x, 66), 4, Color("e5c98a"))
 	draw_colored_polygon(PackedVector2Array([Vector2(w*0.43,38),Vector2(w*0.57,38),Vector2(w*0.55,143),Vector2(w*0.45,143)]), Color("ded0aa"))
-	draw_string(ThemeDB.fallback_font, Vector2(w*0.47, 103), "無", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color("462f27"))
+	draw_string(BURAI_FONT, Vector2(w*0.47, 103), "無", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color("462f27"))
 	# Specks of warm light and dust.
 	for i in range(18):
 		var x := fmod(float(i * 83 + 21), w)
@@ -57,9 +59,9 @@ func _draw_distance_and_time(w: float, h: float) -> void:
 	var distance := absf(float(sim.fighters[1].x) - float(sim.fighters[0].x))
 	var y := h * 0.55
 	draw_line(Vector2(w*0.25, y), Vector2(w*0.75, y), Color(0.9,0.82,0.64,0.25), 1)
-	draw_string(ThemeDB.fallback_font, Vector2(w*0.43, y-8), "間合い %03d" % int(distance), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("ddcfad"))
-	draw_string(ThemeDB.fallback_font, Vector2(22, 32), "%s  •  seed %d" % ["木刀稽古" if wooden else "真剣勝負", sim.seed_value], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("e7d8b8"))
-	draw_string(ThemeDB.fallback_font, Vector2(22, 58), "%02d:%02d" % [int(sim.elapsed) / 60, int(sim.elapsed) % 60], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e7d8b8"))
+	draw_string(BURAI_FONT, Vector2(w*0.43, y-8), "間合い %03d" % int(distance), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("ddcfad"))
+	draw_string(BURAI_FONT, Vector2(22, 32), "%s  •  seed %d" % ["木刀稽古" if wooden else "真剣勝負", sim.seed_value], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("e7d8b8"))
+	draw_string(BURAI_FONT, Vector2(22, 58), "%02d:%02d" % [int(sim.elapsed) / 60, int(sim.elapsed) % 60], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e7d8b8"))
 
 func _draw_fighter(f: Dictionary, ground: float, w: float) -> void:
 	var x := float(f.x) / 720.0 * w
@@ -145,11 +147,11 @@ func _draw_fighter(f: Dictionary, ground: float, w: float) -> void:
 	draw_line(blade_start, blade_tip, blade_color, 5 if wooden else 3)
 	draw_line(blade_start + Vector2(-dir*5,5), blade_start + Vector2(dir*5,-5), Color("d8bd84"), 4)
 	if str(f.injury) == "片手持ち":
-		draw_string(ThemeDB.fallback_font, Vector2(x - 28, y - 178), "片手", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f3d36e"))
+		draw_string(BURAI_FONT, Vector2(x - 28, y - 178), "片手", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f3d36e"))
 	elif str(f.injury) == "足を引きずる":
-		draw_string(ThemeDB.fallback_font, Vector2(x - 32, y - 178), "足傷", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f3d36e"))
+		draw_string(BURAI_FONT, Vector2(x - 32, y - 178), "足傷", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("f3d36e"))
 	if str(f.action) == "降参":
-		draw_string(ThemeDB.fallback_font, Vector2(x-24, y-194), "降参", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ffe2a6"))
+		draw_string(BURAI_FONT, Vector2(x-24, y-194), "降参", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ffe2a6"))
 	# Ground contact markers.
 	draw_ellipse_placeholder(left_foot + Vector2(0, 3), Vector2(9, 3), Color(0,0,0,0.3))
 
