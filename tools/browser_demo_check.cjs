@@ -25,13 +25,22 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     const canvas = page.locator('canvas');
     const initialBox = await canvas.boundingBox();
     if (!initialBox || initialBox.width < 250 || initialBox.height < 500) throw new Error(`Unexpected game canvas bounds: ${JSON.stringify(initialBox)}`);
+    // Godot keeps the 720x1280 game viewport aspect ratio inside the browser's
+    // wider 390x844 canvas. The unused top/bottom bands are letterbox space;
+    // a raw canvas-relative click lands above the actual game UI.
+    const gameBox = box => {
+      const scale = Math.min(box.width / 720, box.height / 1280);
+      const width = 720 * scale;
+      const height = 1280 * scale;
+      return { x: box.x + (box.width - width) / 2, y: box.y + (box.height - height) / 2, width, height };
+    };
     const canvasBox = async () => {
       const current = await canvas.boundingBox();
       if (!current) throw new Error('Game canvas disappeared');
       return current;
     };
     const click = async (x, y) => {
-      const box = await canvasBox();
+      const box = gameBox(await canvasBox());
       await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
     };
     const waitState = async (predicate, description, timeout = 60000) => {
@@ -47,7 +56,14 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
       const buttonHistory = [];
       for (let attempt = 0; attempt < 24; attempt++) {
         const button = await page.evaluate(label => window.__BURAI_STATE?.buttons?.find(item => item.text === label), text);
-        if (!button) throw new Error(`Game button not published: ${text}; state=${JSON.stringify(await page.evaluate(() => window.__BURAI_STATE))}`);
+        if (!button) {
+          // Page transitions rebuild Godot controls over deferred frames. The
+          // page state can be published before the new control tree is ready.
+          const state = await page.evaluate(() => window.__BURAI_STATE);
+          buttonHistory.push({ page: state?.page, buttons: state?.buttons?.map(item => item.text) ?? [] });
+          await wait(100);
+          continue;
+        }
         const box = await canvasBox();
         buttonHistory.push({ visible: button.visible, x: button.x, y: button.y });
         if (button.visible && button.y >= 0.04 && button.y <= 0.96) {
@@ -59,7 +75,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
           await wait(700);
           let stillPublished = await page.evaluate(label => window.__BURAI_STATE?.buttons?.some(item => item.text === label), text);
           if (stillPublished) {
-            const tapBox = await canvasBox();
+            const tapBox = gameBox(await canvasBox());
             await page.touchscreen.tap(tapBox.x + tapBox.width * button.x, tapBox.y + tapBox.height * button.y);
             await wait(700);
             stillPublished = await page.evaluate(label => window.__BURAI_STATE?.buttons?.some(item => item.text === label), text);

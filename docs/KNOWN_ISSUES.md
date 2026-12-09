@@ -1,7 +1,8 @@
 # 既知の制約
 
-- **デモ未完了**：今回受け取った検証エラーは「Game button never entered the visible tap area: 木刀戦を見る」。canvas実寸・ゲーム公開ボタン位置を再取得し、ScrollContainer中央へのスクロール後にマウスとタッチを試し、失敗時に座標履歴とstateを出すよう修正した。修正後のChromium起動はsandboxの`Operation not permitted`で拒否され実証できていない。`BURAI_DEMO_COMPLETE`は付けていない。
-- 過去の実ブラウザ実行で入口→木刀戦→決着まで到達し、390×844のguard・exchange・finish画像を得た。今回の入口再確認は可視領域エラーで失敗。その後の入力修正はChromium起動前で未実行。再戦も未確認。
+- **デモ未完了**：viewport内の実ボタン座標への入力補正後、受領した実Chromium実行は入口から木刀戦の決着まで到達した。続く結果画面の入口復帰操作は古いボタン一覧で停止。公開状態更新を待つ修正後の再実行は、Chromiumの`content/browser/sandbox_host_linux.cc:41` / `Operation not permitted`で起動前停止した。`BURAI_DEMO_COMPLETE`は付けていない。
+- cycle 4の最新ログではresultページ状態と新しいボタン一覧公開にフレーム差があり、結果ボタンが未検出だった。自動化側に公開待ちを追加したが、その再実行もChromium sandboxで起動できず未確認。
+- cycle 4の受領実行は入口→木刀戦→決着まで実Chromiumで到達し、390×844のguard・exchange・finish画像を保存した。結果画面の「入口に戻る」検出で停止。今回この一覧更新待ちを修正したが、その後のChromium起動はsandbox拒否で未確認。再戦・入口復帰は未確認。
 - 真剣の攻撃準備phaseを使ったexchange assertionと腕負傷試合の終了待機をスクリプトへ追加したが、実画面では未確認。
 - 真剣勝負の実画面、腕負傷時の両手から片手への画面遷移、再戦後の完走、JavaScriptエラーなしは未確認。iOS/Android実機と実タッチ端末も未試験。
 - `./tools/test.sh`のGodot 4.7.2 import、起動、FightSim、UI/save-flow試験はPASS。これらはCanvas画面の代替ではない。

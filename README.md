@@ -37,9 +37,9 @@ Godot 4.7.2をPATHに設定し、プロジェクトルートで実行します�
 ./tools/test.sh
 ```
 
-ロジックテストと、保存・再読込を含むUIフロー試験を順に実行します。木刀戦の一部は390×844の実ブラウザで確認しスクリーンショットを保存しましたが、真剣戦・腕負傷・再戦後の完走と実機タッチは未確認です。詳細は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)を参照してください。
+ロジックテストと、保存・再読込を含むUIフロー試験を順に実行します。cycle 4では木刀戦を390×844の実ブラウザで入口から決着まで確認し、構え・攻防・結果の画像を保存しました。結果画面から入口へ戻る自動操作が失敗したため同期待ちを修正しましたが、Chromium起動制限により再確認できていません。真剣戦・腕負傷・再戦後の完走と実機タッチも未確認です。詳細は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)を参照してください。
 
-Web版の実ブラウザ通し確認は `node tools/check_combat_demo_web.mjs` で実行します。今回の失敗は木刀ボタンが可視領域に入らなかったことです。検証操作をcanvas座標追跡とスクロールへ修正しましたが、Chromium sandbox初期化で停止し修正後の確認は未完了です。木刀の過去スクリーンショットと今回の失敗・未実施項目は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)に記録しています。
+Web版の実ブラウザ通し確認は `node tools/check_combat_demo_web.mjs` で実行します。viewport座標変換と、画面遷移後に公開ボタンを待つ同期を入れましたが、最新再実行はChromium sandbox初期化で停止し、同期修正は未確認です。木刀戦の画像と未実施項目は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)に記録しています。
 
 ## ブラウザ版
 
