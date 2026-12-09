@@ -2,7 +2,6 @@
 .import/
 build/
 export.cfg
-export_presets.cfg
 *.tmp
 *.bak
 .DS_Store
