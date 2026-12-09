@@ -3,7 +3,7 @@
 - 更新日：2026-12-09
 - 状態：初回プレイアブル試作の主要フローを実装。共有VMのMMAランナーは停止状態。
 - 環境：Azure VM `mma-dev-01`、新規ユーザー`burai-dev`、Godot 4.7.2 stable。MMAユーザー・プロジェクトと分離。
-- プロジェクト：`/home/burai-dev/projects/burai`。ローカルGit `main`。GitHub Remoteはまだ未作成・未接続。
+- プロジェクト：`/home/burai-dev/projects/burai`。ローカルGit `main`、初回コミット`f958bfe`。専用SSH Deploy Keyを用意し、GitHub Remoteは`git@github-burai:sekireifx/burai.git`に設定。GitHub側のPrivate Repository作成と鍵登録待ち。
 
 ## 実装済み
 
@@ -21,12 +21,11 @@
 - `godot --headless --path . --quit-after 5`：メインシーン起動通過。
 - `godot --headless --path . --script res://tests/run_tests.gd`：BURAI_TESTS_PASS。
 - `godot --headless --path . --script res://tests/ui_flow.gd`：BURAI_UI_FLOW_PASS。
-- GitHub上に新規Private Repositoryを作成できていないため、まだpushされていない。
+- `bash tools/test.sh`：上記全検証をクリーンな一時ユーザーデータ領域で再実行し、全件通過。実行後のGodotプロセス残留なし。
+- 初回コミット`f958bfe`作成済み。GitHubへのpushは、GitHub側でPrivate Repositoryが作成されDeploy Keyが登録されるまで保留。
 
 ## 次の作業
 
-1. `tools/test.sh`を整え、クリーンなテンポラリユーザーデータで両テストを再実行。
-2. 仕様・テスト手順・制約をREADMEとdocsで維持する。
-3. `burai`用のPrivate Repositoryと専用Deploy Keyを接続し、mainへ初回push。
-4. GUI描画キャプチャか実機画面でレイアウトを確認。現VMのGodot headless rendererでは画面キャプチャAPIが利用できない。
-5. 利用可能な表示環境が整い次第、視認性・音量・タッチ操作を確認しROADMAPを更新。
+1. GitHub上のPrivate Repository `sekireifx/burai`を作成し、専用Deploy Key（公開鍵は納品メッセージに提示）をwrite access付きで登録してmainへ初回push。
+2. GUI描画キャプチャか実機画面でレイアウトを確認。現VMのGodot headless rendererでは画面キャプチャAPIが利用できない。
+3. 利用可能な表示環境が整い次第、視認性・音量・タッチ操作を確認しROADMAPを更新。
