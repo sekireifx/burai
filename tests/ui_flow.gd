@@ -10,7 +10,7 @@ func _run() -> void:
 	var app = MainScene.instantiate()
 	root.add_child(app)
 	await process_frame
-	_check(app.current_page == "intro", "Fresh install opens the creation screen")
+	_check(app.current_page == "intro", "Fresh install opens the demo entry before creation")
 	var entry_labels: Array[String] = []
 	for child in app.content.get_children():
 		if child is Button:
@@ -99,7 +99,7 @@ func _run() -> void:
 	_check(app._advance_days(1), "Hidden lifespan eventually causes natural death")
 	_check(app.world.player.is_empty() and app.world.day == old_day + 1, "Natural death is persistent at the end of life")
 	if failures.is_empty():
-		print("BURAI_UI_FLOW_PASS: creation, suspend/resume, permadeath, sword recovery, retirement, title, aging")
+		print("BURAI_UI_FLOW_PASS: demo entry, creation, suspend/resume, permadeath, sword recovery, retirement, title, aging")
 		quit(0)
 	else:
 		for failure in failures:

@@ -29,3 +29,9 @@ FightSimが60Hzで位置・状態・攻防を解決する。ArenaViewは状態�
 
 ## D-010 実ブラウザ検証の必須入口
 検証ランナーが要求する`tools/check_combat_demo_web.mjs`を追加し、実Web ExportをPlaywright Chromiumで開く既存のCanvasクリック・FightSim assertion・スクリーンショット処理を呼び出す。実行時はChromium sandboxの`Operation not permitted`で停止し、ブラウザ成功や証拠画像があるとは扱わない。画面操作が可能な環境で同じフローを再実行する。
+
+## D-011 実ブラウザ確認は部分成功と修正版未検証を分ける
+過去のChromium実行で木刀戦のguard/exchange/finishを実際に描画し390×844画像を保存できたが、再戦前に誤ったボタンを押してフローが止まった。スクリプトは結果ページをスクロールする前に再戦を押す順序へ修正し、タッチtapを使う。sandboxの起動拒否後に成功扱いへ変更せず、木刀の過去証拠と修正版の未検証状態を別々に記録する。
+
+## D-012 ブラウザ検証操作はゲーム内ボタン位置から行う
+cycle 2の通し実行で木刀戦後に結果ページを抜けられずtimeoutした。結果画面はログ長でボタン位置が変わるため、Web時だけゲーム内Buttonのラベルとviewport相対中心位置を`__BURAI_STATE`へ公開する。Playwrightはそのラベルの実位置へスクロールし、タッチする。シミュレーションやCanvas描画はモックしない。Chromium起動制限が続いており、変更の実ブラウザ確認は次回必要。

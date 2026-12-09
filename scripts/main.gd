@@ -165,6 +165,18 @@ func _publish_browser_state() -> void:
 		state["result"] = sim.result
 		state["events"] = sim.events.duplicate(true)
 		state["injury"] = str(sim.fighters[0].injury) if sim.fighters.size() > 0 else ""
+		state["fighters"] = sim.fighters.map(func(f): return {"phase":f.phase, "pose":f.pose, "x":f.x})
+	state["buttons"] = []
+	for node in find_children("*", "Button", true, false):
+		var button := node as Button
+		var rect := button.get_global_rect()
+		var viewport_size := get_viewport_rect().size
+		state["buttons"].append({
+			"text": button.text,
+			"x": (rect.position.x + rect.size.x * 0.5) / viewport_size.x,
+			"y": (rect.position.y + rect.size.y * 0.5) / viewport_size.y,
+			"visible": button.is_visible_in_tree() and rect.end.y > 0.0 and rect.position.y < viewport_size.y
+		})
 	JavaScriptBridge.eval("window.__BURAI_STATE = " + JSON.stringify(state))
 
 func _section(text: String) -> Label:

@@ -37,9 +37,9 @@ Godot 4.7.2をPATHに設定し、プロジェクトルートで実行します�
 ./tools/test.sh
 ```
 
-ロジックテストと、保存・再読込を含むUIフロー試験を順に実行します。画面キャプチャ・実機タッチと、ブラウザ上でのWebビルドのプレイ確認は未実施です。詳細は[KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)を参照してください。
+ロジックテストと、保存・再読込を含むUIフロー試験を順に実行します。木刀戦の一部は390×844の実ブラウザで確認しスクリーンショットを保存しましたが、真剣戦・腕負傷・再戦後の完走と実機タッチは未確認です。詳細は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)を参照してください。
 
-Web版の実ブラウザ通し確認は `node tools/check_combat_demo_web.mjs` で実行します。Chromiumを起動できない環境では画面確認やスクリーンショット採取は完了しません。
+Web版の実ブラウザ通し確認は `node tools/check_combat_demo_web.mjs` で実行します。現在はChromiumがsandbox初期化で停止するため、木刀の過去スクリーンショット以外は実画面確認できていません。詳細と次作業は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)に記録しています。
 
 ## ブラウザ版
 

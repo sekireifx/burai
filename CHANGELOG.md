@@ -21,3 +21,16 @@
 - 検証ランナーの要求名`tools/check_combat_demo_web.mjs`を追加し、実Webビルドを操作するPlaywrightフローへ接続。
 - Godot 4.7.2のテスト一式とWeb Exportを再実行して通過を確認。
 - 実ブラウザ検証はChromium sandbox初期化の`Operation not permitted`で開始前に停止。画像なし・デモ未完了であること、正確な結果と次の作業を`docs/DEMO_VALIDATION.md`へ記録。
+
+## 0.1.3 — 再戦ブラウザ操作の修正と証拠整理
+
+- 再戦前にスクロールして入口復帰ボタンを誤操作する自動確認の順序を修正。phone viewportでタッチ入力を使う。
+- 真剣の攻防撮影を実際の攻撃準備stateでassertし、命中後の結果画面を攻防画像にする誤りを防止。腕負傷戦でも決着stateを待つ。
+- UIテストの入口説明を現在のデモ入口に合わせた。
+- 以前の実ブラウザ実行で得た木刀戦の構え・攻防・決着PNGを確認し、実測と未確認項目を`docs/DEMO_VALIDATION.md`に区別して記録。
+- `./tools/test.sh` PASS。修正版の実ブラウザ再実行はChromium sandboxの`Operation not permitted`で起動前停止し、完了判定は保留。
+
+## 0.1.4 — 結果画面ボタン位置に基づくブラウザ操作
+
+- cycle 2の最新失敗（木刀決着後のresult画面で入口復帰待ちtimeout）を記録。固定viewport比率tapではなく、実ゲームのボタン位置から操作するようWeb検証stateとPlaywrightを変更。
+- `./tools/test.sh`、Web Export、Node構文確認は通過。実Chromiumはsandbox初期化の`Operation not permitted`でページを開けず、修正版操作と真剣・腕負傷画像は未確認。デモ未完了。
