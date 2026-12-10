@@ -1,22 +1,23 @@
-# 現在の進捗
+# Current Progress
 
-- 更新日：2026-12-09
-- 状態：**BURAI_DEMO_COMPLETE**。cycle 5で実ブラウザ入口フローを完走し、木刀戦・真剣勝負・腕負傷の片手化・再戦と入口復帰後の再試合を確認した。
-- 環境：Godot 4.7.2 stable。Playwright Chromium headless shell 1255、390×844 CSS px、deviceScaleFactor 1、mobile/touch有効。
-- 検証：実ブラウザの直近成功ログで通しフローPASS、9枚の実画面PNGを確認。`./tools/test.sh`、両Node構文検査、`git diff --check` PASS。追加の互換ファイル名・再戦中撮影を入れた後のChromium再実行は起動前にsandbox拒否。
-- iOS/Android実機では未確認。デモは未公開、commit/pushなし。既存ユーザーセーブはデモフローで変更されない。
+- Updated: 2026-12-10 UTC
+- Status: **INCOMPLETE — real-browser validation blocked before game load.** The combat demo implementation is present and the Godot tests pass, but this cycle could not verify the four demo criteria through the real browser entry flow.
+- Runtime: Godot 4.7.2 stable (`4.7.2.stable.official.ed1daf0bf`).
+- Browser target: Playwright Chromium headless shell 1255 at 390×844 CSS px, deviceScaleFactor 1, mobile/touch enabled.
+- Validation: `./tools/test.sh` PASS; `./tools/export_web.sh` PASS with editor environment warnings; `node tools/check_combat_demo_web.mjs` FAIL before navigation because Chromium reports `sandbox_host_linux.cc:41 ... Operation not permitted (1)`.
+- App boot: headless main-scene boot completed as part of `./tools/test.sh`; UI flow test confirms exact entry button labels and the demo control paths at scene level. Neither is a substitute for real-browser visual verification.
+- Screenshots: older 390×844 artifacts remain in `docs/screenshots/`; none were captured during this cycle. Current detailed results are in `docs/DEMO_VALIDATION.md`.
+- Existing user save data was not accessed or modified by the validation scripts. No commit or push was made.
 
-## cycle 5で確認したこと
+## Cycle 1
 
-- 木刀と真剣の開幕ボタンを実入口で操作し、試合の開始から決着まで進むことを確認。
-- 木刀・真剣とも結果画面から再戦を開始して再度決着し、入口へ戻る操作を確認。
-- 真剣勝負では実際の攻撃準備state、「初太刀決着」イベント、倒れた敗者を確認。
-- 腕負傷試合は両手持ちで始まり、片手持ちへ変化した後も戦い、決着することを確認。
-- guard/exchange/finishと腕の両手・片手遷移を含む9枚を`docs/screenshots/`に保存し、目視確認。検証器互換名4枚も元の実画面PNGから作成。
-- 結果画面下端の入口ボタンを除外していた自動化条件を0.99へ修正した状態で、通しフローが正常終了。
-- 詳細な手順・環境・ファイル一覧・検査結果は`docs/DEMO_VALIDATION.md`。
-- 次の具体的保守タスク：Chromiumを起動できるBURAI環境で`node tools/check_combat_demo_web.mjs`を再実行し、追加した`rematch.png`の再戦中captureを生成する。既存成功ログと証拠でデモ完了条件は満たしている。実機確認は未実施。
+- Read the scoped prompt, project instructions, design/status docs, Godot sources, tests, and browser validation scripts before any change.
+- Confirmed the scene entry already exposes 「木刀戦を見る」, 「真剣勝負を見る」, and the arm-injury scenario. Existing implementation routes directly to fixed-seed FightSim demo bouts, with result controls for rematch and entry return.
+- Ran the Godot main scene headlessly and both test suites through `./tools/test.sh`; all passed.
+- Re-exported the web build. Godot logged sandbox TCP listen and editor settings write failures, but the export command completed.
+- Attempted the real-browser script. Chromium crashed during process startup before page creation; no game UI was loaded, no fight was run, and no screenshots were captured.
+- No gameplay code was changed because the observed failure is the host browser sandbox startup, not a game load or UI failure. The demo remains incomplete pending real-browser validation.
 
-## 次
+## Next
 
-後続の育成・生涯・経済等に進む場合は、`docs/MASTER_PROMPT.md`の範囲を改めて確認して別工程で着手する。
+Run the existing browser checker in a BURAI-authorized environment where its configured Chromium can start. Exercise wooden, shinken, arm transition, rematch, and return through the visible entry screen; capture current ordered screenshots and update the status only from those results.

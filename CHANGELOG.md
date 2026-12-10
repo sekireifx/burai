@@ -1,3 +1,11 @@
+## 0.1.11 — cycle 1 browser validation blocked
+
+- Re-read the combat demo contract, project instructions, existing source/tests, and browser validation flow before work.
+- Re-ran `./tools/test.sh`: Godot 4.7.2 project boot, FightSim suite, and UI/save-flow suite passed. Rebuilt the Web export successfully, with sandbox TCP/editor-settings warnings.
+- Attempted `node tools/check_combat_demo_web.mjs`; configured Chromium headless shell 1255 crashed before loading the page (`sandbox_host_linux.cc:41 ... Operation not permitted (1)`). No browser actions or fresh screenshots were produced.
+- Recorded current-cycle outcomes, historical screenshot names, and the next task in `docs/DEMO_VALIDATION.md`. Demo remains incomplete until all four criteria are exercised through the real browser entry flow with current screenshots.
+- No gameplay source changes, save changes, commit, or push.
+
 ## 0.1.10 — 実ブラウザ戦闘デモ完了
 
 - 修正済みPlaywrightフローをChromium headless shell 1255、390×844 mobile/touch viewportで実行し、`BURAI_BROWSER_DEMO_PASS`を確認。

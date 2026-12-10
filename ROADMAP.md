@@ -1,14 +1,18 @@
-# 開発ロードマップ
+# Development Roadmap
 
-## 実画面自動剣戟デモ — BURAI_DEMO_COMPLETE
+## Real-screen automatic sword-fight demo — INCOMPLETE
 
-| ID | 項目 | 優先度 | 完了条件 | cycle 5の証拠・検証 | 状態 |
-|---|---|---:|---|---|---|
-| B-1 | 入口から木刀戦へ直行 | 最優先 | 指定ボタンで開始し、無入力で決着 | 実Chromium 390×844で入口→完走。guard/exchange/finish画像。再戦も完走 | 完了 |
-| B-2 | 入口から真剣勝負へ直行 | 最優先 | 足運び・攻撃、有効打と敗者の反応 | 攻撃準備と初太刀決着state、倒れた結果画像を実ブラウザ確認 | 完了 |
-| B-3 | 全身・足元・武器・間合い | 最優先 | 道場で二人を表示し、攻防が読める | 木刀・真剣の構え／攻防画像を目視確認 | 完了 |
-| B-4 | 腕負傷の片手化 | 高 | 両手持ちから片手に移り戦闘継続 | 両手・片手遷移・決着画像。片手化stateからresultまで実行 | 完了 |
-| B-5 | 再戦・入口復帰 | 高 | 両操作後に再び試合を最後まで見られる | 木刀・真剣の再戦完走と入口復帰を操作し、次の試合開始も確認 | 完了 |
-| B-6 | 実画面証拠 | 高 | guard・exchange・finish・片手化画像 | 9枚の390×844実ブラウザPNGを`docs/screenshots/`へ保存 | 完了 |
+| ID | Item | Priority | Completion evidence | Cycle 1 status |
+|---|---|---:|---|---|
+| B-1 | Entry to wooden bout | Highest | From the visible entry button, watch an unprompted fight through finish; capture guard, exchange, finish | Godot scene/UI flow tests pass; real-browser flow not run because Chromium failed before page load |
+| B-2 | Entry to shinken bout | Highest | Observe footwork, active strike, valid hit, loser reaction and fall | Not verified in a real browser this cycle |
+| B-3 | Full bodies, feet, weapons, spacing | Highest | Observe in actual phone-sized browser screenshots | Historical PNGs exist; not freshly captured or reviewed this cycle |
+| B-4 | Arm-wound stance transition | High | Observe two-handed to one-handed animation and continued fight | Not verified in a real browser this cycle |
+| B-5 | Rematch and return | High | Operate both controls and start another fight after return | Scene test asserts controls; real-browser flow not run this cycle |
+| B-6 | Ordered screen evidence | High | Current guard, exchange, finish, and injury transition PNGs | No new screenshots this cycle |
 
-検証コマンドは`node tools/check_combat_demo_web.mjs`。詳細は`docs/DEMO_VALIDATION.md`。Godot 4.7.2のテストもPASS。実機iOS/Androidは未実施。今回の対象であるデモは完了し、育成・降参・経済等は別工程。
+### Validation status
+
+`./tools/test.sh`: PASS. `./tools/export_web.sh`: PASS with Godot sandbox/editor-settings warnings. `node tools/check_combat_demo_web.mjs`: FAIL before navigation; Playwright Chromium headless shell 1255 terminated with `sandbox_host_linux.cc:41 ... Operation not permitted (1)`. Details and historical screenshot names: `docs/DEMO_VALIDATION.md`.
+
+**Do not mark `BURAI_DEMO_COMPLETE` yet.** Next task: run the existing browser checker in a BURAI-authorized environment where Chromium starts, then exercise all four prompt criteria through the actual entry screen and capture fresh screenshots. Do not extend this roadmap into surrender, training, career, inheritance, online, or economy work during this demo cycle.

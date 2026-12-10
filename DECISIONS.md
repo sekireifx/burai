@@ -50,3 +50,6 @@ cycle 5の最新ログで結果画面の「入口に戻る」は可視・公開�
 
 ## D-017 完了判定は通常入口の実ブラウザ通し試験で行う
 検証ランナーがChromium起動と実操作に成功したcycle 5の実行を採用し、入口から木刀・真剣・腕負傷シナリオ、再戦、入口復帰後の再試合を確認した。Playwrightは実際のゲームボタン座標を操作し、FightSim state/eventをassertする。9枚の390×844 PNGを目視し、木刀・真剣のguard/exchange/finishと腕の両手・片手遷移・finishを確認した。したがって`docs/DEMO_PROMPT.md`の4条件を満たし、このスコープを`BURAI_DEMO_COMPLETE`とする。実機iOS/Androidは別途未確認。
+
+## D-018 今サイクルのブラウザ未起動は未検証として扱う
+2026-12-10のcycle 1でGodot 4.7.2のscene boot、ロジック/UIテスト、Web exportは完了したが、Playwright Chromium headless shell 1255はページ作成前に`sandbox_host_linux.cc:41 ... Operation not permitted (1)`で終了した。これはゲームUIの失敗を示す証拠ではない一方、過去の成功記録や既存PNGを今回の再検証に流用しない。4条件の現サイクル実証はなく、完了マーカーを外して次タスクを同一ブラウザフローの起動・実行とする。

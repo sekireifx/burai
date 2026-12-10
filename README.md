@@ -37,9 +37,9 @@ Godot 4.7.2をPATHに設定し、プロジェクトルートで実行します�
 ./tools/test.sh
 ```
 
-ロジックテストと、保存・再読込を含むUIフロー試験を順に実行します。実ブラウザ検証は通常入口から木刀・真剣・腕負傷試合を操作し、再戦と入口復帰後の再試合まで確認済みです。構え・攻防・決着・腕の片手化を示す9枚と検証器互換名のPNGを`docs/screenshots/`に保存しました。デモは`BURAI_DEMO_COMPLETE`です。再戦中PNGへの更新と実機iOS/Androidは未確認。詳細は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)を参照してください。
+ロジックテストと、保存・再読込を含むUIフロー試験を順に実行します。以前の実ブラウザ成功記録とスクリーンショットは残っていますが、2026-12-10の現サイクルではChromiumがゲームを開く前に起動エラーとなり、通し検証を再実施できませんでした。現在の判定は未完了です。最新の検証結果と次の作業は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)を参照してください。
 
-Web版の実ブラウザ通し確認は `node tools/check_combat_demo_web.mjs` で実行できます。検証はPlaywright Chromium headless shell 1255と390×844 mobile/touch viewportで通過済みです。真剣勝負、負傷遷移、再戦・入口復帰後の再試合を含む操作と画像記録は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)に記録しています。
+Web版の実ブラウザ通し確認は `node tools/check_combat_demo_web.mjs` で実行します。Playwright Chromium headless shell 1255を使う設定ですが、現環境ではブラウザ起動時に`sandbox_host_linux.cc:41`の`Operation not permitted`で停止します。成功した過去の実行記録と現サイクルの未実行項目を[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)に分けて記録しています。
 
 ## ブラウザ版
 

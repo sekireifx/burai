@@ -1,8 +1,9 @@
-# 既知の制約
+# Known Issues
 
-- 実機iOS/Androidでの画面・タッチ確認は未実施。実ブラウザの390×844 viewportでのシナリオは通過済み。
-- 戦闘キャラクターと道場はコード描画の簡易アニメーション、音は合成音。仕上げ素材ではない。
-- 生涯、育成、経済、降参などは既存試作の範囲だが、今回の実画面デモ検証対象ではない。今後の拡張は別工程。
-- セーブ形式の移行・破損復旧、試作バランス調整は未対応。
-- Web実行とGodotテストは成功したが、headless環境のGodotがTCP listen/editor設定保存に失敗するログを出す場合がある。今回のPlaywrightブラウザフローと試験自体は正常終了した。
-- 公開配信、課金、広告は行っていない。
+- **Demo completion is not currently verified.** During cycle 1 (2026-12-10), the prescribed Playwright Chromium headless shell 1255 crashed before loading the game with `sandbox_host_linux.cc:41 ... Operation not permitted (1)`. This is a host/browser startup block; no browser UI assertions or screenshots ran in this cycle. See `docs/DEMO_VALIDATION.md`.
+- Historical 390×844 screenshots exist in `docs/screenshots/`, but they were not captured or visually reviewed this cycle. `rematch.png` is a historical result screen with the rematch button according to the previous record; it is not current proof of an active rematch.
+- Physical iOS/Android device and touch behavior have not been tested.
+- Fighters and dojo remain code-drawn prototype visuals; audio is synthesized.
+- Save migration, corrupt-save recovery, and prototype balance tuning remain unsupported.
+- Godot headless/editor operations may log TCP listen and editor-settings write failures in this sandbox, even when the project test or web export command exits successfully.
+- No public deployment, paid service, advertisement, or API billing is configured.
