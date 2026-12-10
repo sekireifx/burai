@@ -95,24 +95,38 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
       const state = await page.evaluate(() => window.__BURAI_STATE);
       throw new Error(`Game button did not become tappable: ${text}; recent=${JSON.stringify(buttonHistory.slice(-6))}; state=${JSON.stringify(state)}`);
     };
+    const tapButton = async text => {
+      const button = await page.evaluate(label => window.__BURAI_STATE?.buttons?.find(item => item.text === label), text);
+      if (!button || !button.visible) throw new Error(`Game button is not visible: ${text}`);
+      await click(button.x, button.y);
+      await wait(150);
+    };
 
     // Entry screen's first two controls are the wooden and lethal bout buttons.
     await clickButton('木刀戦を見る');
     await waitState(() => window.__BURAI_STATE?.page === 'fight' && window.__BURAI_STATE?.scenario === 'standard', 'wooden fight from entry');
+    await waitState(() => window.__BURAI_STATE?.arena_3d === true, 'real 3D arena from entry');
     await capture('wooden-guard');
     await capture('bokken-guard');
+    await capture('combat-3d-overview');
+    await capture('combat-3d-guard');
+    await waitState(() => window.__BURAI_STATE?.fighters?.some(f => f.pose === 'advance'), 'wooden footwork');
+    await capture('combat-3d-footwork');
     await waitState(() => window.__BURAI_STATE?.elapsed >= 1.5, 'wooden exchange time');
     await waitState(() => window.__BURAI_STATE?.events?.some(e => /空を切る|木刀が触れる|退く|払い|斬り|突き/.test(e.text)), 'visible wooden exchange');
     await capture('wooden-exchange');
+    await capture('combat-3d-attack-impact');
     await waitState(() => window.__BURAI_STATE?.page === 'result' && window.__BURAI_STATE?.ended, 'wooden finish', 120000);
     await capture('wooden-finish');
     await capture('bokken-finish');
+    await capture('combat-3d-finish');
     // The rematch button is visible at the end of the result panel. Scroll only
     // after the rematch finishes; scrolling first moves the entry button into
     // the same screen coordinate and used to send the test back to the intro.
     await clickButton('再戦する');
     await waitState(() => window.__BURAI_STATE?.page === 'fight' && window.__BURAI_STATE?.scenario === 'standard' && window.__BURAI_STATE?.elapsed < 1, 'wooden rematch');
     await capture('rematch');
+    await capture('combat-3d-rematch');
     await waitState(() => window.__BURAI_STATE?.page === 'result' && window.__BURAI_STATE?.ended, 'wooden rematch finish', 120000);
     await clickButton('入口に戻る');
     await waitState(() => window.__BURAI_STATE?.page === 'intro', 'wooden return to entry');
@@ -136,10 +150,15 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
     await clickButton('腕負傷の確認戦を見る');
     await waitState(() => window.__BURAI_STATE?.page === 'fight' && window.__BURAI_STATE?.scenario === 'arm_wound', 'arm injury bout from entry');
     await capture('arm-two-handed');
+    // The arm scenario must reach its natural FightSim finish in a reasonable
+    // browser session even when software rendering slows the page. This uses
+    // the visible in-game speed control through the normal canvas input path.
+    await tapButton('4×');
     await waitState(() => window.__BURAI_STATE?.injury === '片手持ち', 'one-handed injury transition');
     await capture('arm-one-handed-transition');
     await capture('arm-injury-one-hand');
-    await waitState(() => window.__BURAI_STATE?.page === 'result' && window.__BURAI_STATE?.ended, 'arm injury finish', 120000);
+    await capture('combat-3d-arm-transition');
+    await waitState(() => window.__BURAI_STATE?.page === 'result' && window.__BURAI_STATE?.ended, 'arm injury finish', 240000);
     await capture('arm-finish');
     if (errors.length) throw new Error(`Browser errors: ${errors.join('; ')}`);
     console.log('BURAI_BROWSER_DEMO_PASS: entry, wooden, lethal, rematch, return, arm transition');

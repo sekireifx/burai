@@ -53,3 +53,17 @@ cycle 5の最新ログで結果画面の「入口に戻る」は可視・公開�
 
 ## D-018 今サイクルのブラウザ未起動は未検証として扱う
 2026-12-10のcycle 1でGodot 4.7.2のscene boot、ロジック/UIテスト、Web exportは完了したが、Playwright Chromium headless shell 1255はページ作成前に`sandbox_host_linux.cc:41 ... Operation not permitted (1)`で終了した。これはゲームUIの失敗を示す証拠ではない一方、過去の成功記録や既存PNGを今回の再検証に流用しない。4条件の現サイクル実証はなく、完了マーカーを外して次タスクを同一ブラウザフローの起動・実行とする。
+
+## D-019 戦闘表示を実3Dへ置換
+3DアップグレードではFightSimと通常入口・セーブ経路を保ち、ArenaViewのみをSubViewport内の3D道場へ置き換える。Godot Compatibility rendererを使い、シーンとモデルをGDScriptで生成。胴・頭・腕・脚・刀を関節ごとのNode3D階層で動かし、Simulation stateにAnimationPlayerの補間動作を同期する。攻防の時間・位置・結果はFightSimのみが決め、アニメーションは観測して描く。
+
+## D-020 ブラウザ検証に成功するまで3D完了にしない
+2026-12-10の3D cycle 1ではGodotロジック/UIテストとWeb Exportが通過し、3Dシーン構造・モデル数・キー数も自動検査で確認した。一方Playwright Chromium headless shellはページ前に`sandbox_host_linux.cc:41 ... Operation not permitted (1)`で終了し、通常Chromeもcrashpadの`setsockopt: Operation not permitted (1)`で起動しない。実ブラウザ描画やスクリーンショットの代替に過去画像・headlessダミー描画を使わず、七枚の指定3D画像をブラウザで取得し目視するまで完了マーカーを付けない。
+
+## D-021 スマホ向け描画負荷と画面端を調整
+
+最初の実3Dブラウザ画像では床の照明が強すぎ、移動中に剣士が端で切れていた。光量を抑え、カメラを調整して剣士位置を画面内に制限する。足袋と草履の接地点も床高に合わせる。変更後の実ブラウザ画像で再確認するまでは視覚品質の解決済みとしない。
+
+## D-022 腕負傷デモのブラウザ検証ではゲーム内4倍速を使う
+
+実ブラウザは腕の片手持ち遷移を確認した後、通常速度ではシミュレーション25.63秒で待機期限に達した。検証スクリプトは通常のCanvas操作で表示中の「4×」速度ボタンを押し、FightSimの速度・決着ロジックを変えずに自然終了を待つ。新しいChromium起動はsandbox制限で失敗したため、この修正は実ブラウザで未確認。

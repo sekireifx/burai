@@ -1,54 +1,37 @@
-# Combat Demo Validation — cycle 1
+# 3D Combat Validation — cycle 1
 
 - Date: 2026-12-10 UTC
-- Status: **INCOMPLETE**. The Godot app and tests run, but the required real-browser entry-flow validation could not start because Chromium crashed before opening the exported game. No completion marker is assigned.
-- Godot: 4.7.2 stable (`4.7.2.stable.official.ed1daf0bf`)
-- Web export: `build/index.html`, freshly exported with `./tools/export_web.sh`
-- Intended browser: Playwright Chromium headless shell 1255
-- Intended viewport: 390×844 CSS px, deviceScaleFactor 1, `isMobile: true`, `hasTouch: true`
-- Browser command: `node tools/check_combat_demo_web.mjs`
+- Status: **INCOMPLETE.** The 3D game ran in the phone-sized browser and completed wooden, lethal, rematch, return-to-entry, and arm-transition steps. The browser run timed out while waiting for the arm-injury bout to finish. I inspected all seven required 3D screenshots and found edge clipping and an over-bright floor; rendering and the browser flow have since been adjusted but not revalidated. Do not add `BURAI_3D_DEMO_COMPLETE` yet.
+- Branch: `feature/combat-3d`; the prior `feature/combat-demo` branch is preserved.
+- Starting tree: already contained uncommitted 3D implementation, documentation, tests, and screenshot changes. These were retained; no reset, checkout, or save-file operation was performed.
+- Engine: Godot 4.7.2 stable (`4.7.2.stable.official.ed1daf0bf`), Compatibility renderer.
+- Browser target: Playwright Chromium headless shell 1255, 390×844 CSS px, deviceScaleFactor 1, mobile/touch enabled.
 
-## This cycle's exact validation
+## Implementation
 
-| Scenario/check | Result | Evidence |
+ArenaView draws a real 3D dojo in a SubViewport with a perspective Camera3D, WorldEnvironment, lighting, floor, shoji wall, and two distinct articulated procedural swordsmen. Their original low-poly parts include layered clothing, face and hair, jointed arms and legs, sandals, and wooden or steel weapons. AnimationPlayer clips use interpolated authored keys: 18 for cut, 16 for thrust, and at least 8 for guard, retreat, hit, one-hand transition, fall, and bow. FightSim remains authoritative for time, position, reach, defense, injury, and outcome.
+
+## Validation results
+
+| Check | Result | Evidence |
 |---|---|---|
-| Godot project import/editor initialization | PASS with environment warnings | `./tools/test.sh` completed; editor logged TCP listen failure due the sandbox. |
-| Godot main scene boot | PASS | `./tools/test.sh` runs `godot --headless --path . --quit-after 5`. |
-| FightSim logic suite | PASS | Output: `BURAI_TESTS_PASS: wooden, pause, fake surrender, replay, lethal scenario`. |
-| UI/save flow suite | PASS | Output: `BURAI_UI_FLOW_PASS: demo entry, creation, suspend/resume, permadeath, sword recovery, retirement, title, aging`. It asserts the entry labels and demo start/rematch/return on the actual scene. |
-| Fresh web export | PASS with environment warnings | Export packed `build/index.html` and resources; editor logged TCP listen and editor-settings write failures. |
-| Real-browser load and entry screen | NOT RUN | Playwright launch exited before page creation: `sandbox_host_linux.cc:41 Check failed: . shutdown: Operation not permitted (1)`. A minimal launch retry with `--disable-seccomp-filter-sandbox --disable-setuid-sandbox --no-zygote --single-process` failed with the same error. No browser UI was loaded. |
-| Phone viewport buttons, wooden fight, rematch, return | NOT RUN | Blocked by Chromium startup; no UI actions occurred in this cycle. |
-| Phone viewport shinken fight, active strike / visible finish | NOT RUN | Blocked by Chromium startup; no UI actions occurred in this cycle. |
-| Arm-wound two-hand to one-hand transition and finish | NOT RUN | Blocked by Chromium startup; no UI actions occurred in this cycle. |
-| New ordered screenshots | NOT CAPTURED | Browser did not start. Existing files below are older artifacts and are not evidence of this cycle's browser run. |
+| Branch and saved data | PASS | Started on `feature/combat-3d`; existing dirty work and the prior branch were left intact. Project tests isolate their user data under `/tmp`. |
+| Godot project boot and tests | PASS | `./tools/test.sh`: headless editor initialization, main scene, FightSim suite, and UI/save-flow suite. Output included `BURAI_TESTS_PASS` and `BURAI_UI_FLOW_PASS`. |
+| Web export | PASS with environment warnings | `./tools/export_web.sh` completed and packed the updated 3D scripts. Godot logged sandbox TCP-listen and editor-settings save errors. |
+| Initial real-browser flow | PARTIAL PASS | At 390×844, the real canvas and 3D scene loaded via the entry button. Wooden and lethal bouts, rematch, return, and arm-injury transition were reached. The final arm finish wait timed out at simulation time 25.63 s with both fighters still active. |
+| Initial screenshots | CAPTURED AND INSPECTED | All seven required `combat-3d-*.png` files exist from that browser flow. They show the actual game canvas and 3D depth. `combat-3d-attack-impact.png` shows a fighter clipped at the left edge; several shots show the tatami floor nearly white. |
+| Browser errors | FAIL ON RETRY | After the initial flow, a fresh `node tools/check_combat_demo_web.mjs` attempt exited before creating a page: Chromium `sandbox_host_linux.cc:41`, `Operation not permitted (1)`. The shared Cloud desktop/browser tool is not available in this session. |
+| Node syntax and diff whitespace | PASS | `node --check tools/browser_demo_check.cjs`, `node --check tools/check_combat_demo_web.mjs`, and `git diff --check`. |
+| Latest rendering changes | IMPLEMENTED; browser review pending | Lowered lighting, tightened the camera, grounded the sandals, and clamped the fighters inside the phone camera. The browser script now uses the in-game speed control for the long arm scenario. `./tools/test.sh` and `./tools/export_web.sh` passed after these changes. |
 
-## Existing screenshot artifacts
+The browser test now taps the visible in-game `4×` control for the arm-injury bout so its naturally simulated finish can complete in a reasonable session. This does not change FightSim outcomes or bypass the game UI. These latest changes require a fresh real-browser run and newly inspected screenshots.
 
-The repository already contains 390×844 PNG files under `docs/screenshots/`. Their prior validation record says they came from an earlier Playwright run, but they were not recaptured or visually revalidated during cycle 1. They remain available as historical artifacts only:
+## Limitations and next task
 
-1. `wooden-guard.png`
-2. `wooden-exchange.png`
-3. `wooden-finish.png`
-4. `shinken-guard.png`
-5. `shinken-exchange.png`
-6. `shinken-finish.png`
-7. `arm-two-handed.png`
-8. `arm-one-handed-transition.png`
-9. `arm-finish.png`
-10. `bokken-guard.png`
-11. `bokken-finish.png`
-12. `arm-injury-one-hand.png`
-13. `rematch.png`
+The test suite and export were rerun sequentially after the latest code change and passed. Node syntax and `git diff --check` passed. The latest real-browser retry failed before page creation because Chromium shutdown is denied by the sandbox (`sandbox_host_linux.cc:41 ... Operation not permitted (1)`). In an environment where Chromium can start, run the browser script, complete the arm-injury finish wait, capture fresh screenshots at 390×844, and inspect all seven required images after the lighting/camera changes. Focus on full-body and weapon visibility at screen edges, grounded feet, readable attack contact, and one-handed grip. Repair any remaining issues, rerun tests/export/browser, and only then add `BURAI_3D_DEMO_COMPLETE`.
 
-`rematch.png` is described by the previous record as a result screen with the rematch button, not a screenshot captured during an active rematch. The four criteria in `docs/DEMO_PROMPT.md` therefore have not been exercised through a real browser entry flow in this cycle.
+The physical iOS/Android device flow remains untested. No public hosting, paid services, or API keys are used.
 
-## Code and tests reviewed
+## Historical 2D demo baseline
 
-The current Godot project entry is `scenes/main.tscn` → `scripts/main.gd`. The entry screen contains the exact 「木刀戦を見る」 and 「真剣勝負を見る」 controls plus the arm-wound verification control. The demo path starts FightSim directly with fixed seeds, then exposes rematch and entry-return controls. FightSim uses a fixed 60 Hz accumulator; strike resolution uses current spacing and defender guard/evasion, and the arena renders fighter state. These source checks are not a substitute for browser observation.
-
-The existing test command passed. `node tools/check_combat_demo_web.mjs` failed before navigation with the Chromium host sandbox error above. No browser error from the game itself was observable because the game never loaded. No real browser screenshots were produced this cycle.
-
-## Next concrete task
-
-Run `node tools/check_combat_demo_web.mjs` in a BURAI-authorized environment where the configured Playwright Chromium headless shell can start. If it opens the page, complete the existing scripted entry flow, inspect the screenshots, and update this record from observed results. If the Chromium startup restriction persists, diagnose an allowed browser runtime for this same project environment; do not change runner files, model settings, or access another project. Keep the demo marked incomplete until all four prompt criteria are demonstrated from the game entry screen and supported by current screenshots.
+The previous `feature/combat-demo` branch passed its own entry, wooden/lethal/arm-injury, rematch, return, and 390×844 browser flow. Its screenshots document the accepted 2D baseline and do not validate the 3D upgrade.

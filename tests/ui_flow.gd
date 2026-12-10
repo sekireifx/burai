@@ -19,6 +19,12 @@ func _run() -> void:
 	var saved_before_demo: Dictionary = app.world.duplicate(true)
 	app._start_demo("wooden", "standard", "木刀戦")
 	_check(app.current_page == "fight" and app.sim.seed_value == 8128, "Wooden demo starts from the actual entry flow with a fixed seed")
+	_check(app.arena.stage.own_world_3d and app.arena.camera.current and app.arena.world_root.get_parent() == app.arena.stage and app.arena.fighters_3d.size() == 2, "Combat arena loads a 3D world, camera, and two procedural fighters")
+	_check(app.arena.find_children("*", "MeshInstance3D", true, false).size() >= 80, "Fighter and dojo models contain authored 3D mesh parts")
+	var animation_library: AnimationLibrary = app.arena.fighters_3d[0].animation.get_animation_library("")
+	_check(animation_library.get_animation("cut").track_get_key_count(0) >= 16, "Cut cycle has 16 or more meaningful animation keys")
+	_check(animation_library.get_animation("thrust").track_get_key_count(0) >= 16, "Thrust cycle has 16 or more meaningful animation keys")
+	_check(animation_library.get_animation("guard").track_get_key_count(0) >= 8 and animation_library.get_animation("fall").track_get_key_count(0) >= 8, "Guard and fall motions use dense authored keys")
 	for _i in range(60 * 60):
 		app.sim.advance(1.0 / 60.0)
 		if app.sim.ended:

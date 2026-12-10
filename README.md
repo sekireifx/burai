@@ -1,8 +1,8 @@
 # 無頼 - BURAI -
 
-江戸をモデルにした架空の世界で、剣豪の生涯を歩むスマホ縦画面向け2D試作です。木刀稽古は非致死、真剣勝負は自動進行で、一撃で命を落とす可能性があります。広告・課金・復活購入はありません。
+江戸をモデルにした架空の世界で、剣豪の生涯を歩むスマホ縦画面向け試作です。入口からの自動剣戟デモはGodotの3D道場・関節モデルで描画し、木刀稽古は非致死、真剣勝負は一撃で命を落とす可能性があります。広告・課金・復活購入はありません。
 
-> 現在の最優先作業は[実画面自動剣戟デモ](docs/DEMO_PROMPT.md)です。既存試作には入口から遊べる戦闘画面が無く、以前確認した剣士作成画面だけではプレイ可能な成果とは言えません。今回のデモが完成するまで、Web Exportを試合シーンとして案内しません。
+> 現在の最優先作業は[3D自動剣戟デモ](docs/3D_UPGRADE_PROMPT.md)です。3Dアリーナと生成モデルは実ブラウザで表示されましたが、腕負傷戦の完走と調整後の画面確認が残っているため、完了扱いにしません。
 
 ## 起動
 
@@ -37,9 +37,9 @@ Godot 4.7.2をPATHに設定し、プロジェクトルートで実行します�
 ./tools/test.sh
 ```
 
-ロジックテストと、保存・再読込を含むUIフロー試験を順に実行します。以前の実ブラウザ成功記録とスクリーンショットは残っていますが、2026-12-10の現サイクルではChromiumがゲームを開く前に起動エラーとなり、通し検証を再実施できませんでした。現在の判定は未完了です。最新の検証結果と次の作業は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)を参照してください。
+ロジックテストと、保存・再読込を含むUIフロー試験を順に実行します。現3DサイクルではGodotテストとWeb Exportが通過し、実ブラウザで3D画面を確認しました。最初の通し試験は腕負傷戦の決着待ちでタイムアウトし、その後のブラウザ起動もsandbox制限で停止しています。最新結果は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)を参照してください。
 
-Web版の実ブラウザ通し確認は `node tools/check_combat_demo_web.mjs` で実行します。Playwright Chromium headless shell 1255を使う設定ですが、現環境ではブラウザ起動時に`sandbox_host_linux.cc:41`の`Operation not permitted`で停止します。成功した過去の実行記録と現サイクルの未実行項目を[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)に分けて記録しています。
+Web版の実ブラウザ通し確認は `node tools/check_combat_demo_web.mjs` で実行します。Playwright Chromium headless shell 1255を使い、390×844のタッチ画面から通常入口を操作します。最新の検証状態は[DEMO_VALIDATION.md](docs/DEMO_VALIDATION.md)に記録しています。
 
 ## ブラウザ版
 
@@ -69,7 +69,7 @@ burai-resume
 ## 主なファイル
 
 - `scripts/fight_sim.gd` — 60Hz自動剣戟、位置・間合い、攻防、負傷・出血、seed再現、スナップショット
-- `scripts/arena_view.gd` — オリジナルの簡易道場・宿場背景と剣豪の手描きパーツアニメーション
+- `scripts/arena_view.gd` — SubViewportの3D道場、関節化したオリジナル剣士モデル、密なキーフレームアニメーション、戦闘HUD
 - `scripts/main.gd` — 剣士作成、一生・旅・稽古・経済、セーブ、戦闘UI
 - `scripts/sfx_synth.gd` — 足音、衣擦れ、木刀・刀の短い合成効果音
 - `assets/fonts/NotoSansJP-VF.ttf` — ブラウザ向け日本語フォント（SIL Open Font License、同梱ライセンス参照）

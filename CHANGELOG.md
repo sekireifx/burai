@@ -1,3 +1,11 @@
+## 0.2.0 — 3D combat scene implementation (visual verification pending)
+
+- Replaced the 2D arena drawing with an actual Compatibility-rendered Godot 3D dojo inside a SubViewport; added perspective camera, warm lighting, shoji wall, tatami, plaque, and lanterns.
+- Added two distinguishable procedural 3D swordsmen with layered clothing, face and topknot, articulated shoulders/elbows/hips/knees/feet, sandals, and wooden/steel weapons.
+- Added interpolated authored AnimationPlayer clips (18 cut keys, 16 thrust keys, and 8+ keys for guard, retreat, hit, one-hand transition, fall, and bow), synchronized from FightSim state without changing outcome logic.
+- Added UI tests for 3D hierarchy, procedural mesh count, and animation density; all `./tools/test.sh` checks pass. Fresh Web Export and JS syntax checks pass.
+- Real browser validation is incomplete. Chromium headless shell 1255 aborts before page load with sandbox `Operation not permitted`; full Chrome also fails before launch. No 3D screenshots were captured or inspected. See `docs/DEMO_VALIDATION.md`.
+
 ## 0.1.11 — cycle 1 browser validation blocked
 
 - Re-read the combat demo contract, project instructions, existing source/tests, and browser validation flow before work.
@@ -15,6 +23,14 @@
 - 4条件を満たしたため`BURAI_DEMO_COMPLETE`。詳細と次段階の制約を`docs/DEMO_VALIDATION.md`に記録。
 - 追加した必須証拠名（`bokken-guard.png`等）を実画面PNGから用意し、検証スクリプトには再戦中captureを追加。変更後のChromium再実行はsandbox起動拒否で未確認。`rematch.png`は現状、再戦ボタンのある結果画面の実PNG。
 # Changelog
+
+## 0.2.1 — 3D mobile framing and browser timing follow-up
+
+- Inspected the actual 390×844 screenshots from the first 3D browser flow. They show the rendered dojo and all required captures, with a fighter clipped during an exchange and a floor that is too bright.
+- Reduced light energy, adjusted camera framing and fighter bounds, and aligned the sandals with the floor.
+- Updated the real-browser check to use the visible in-game 4× speed control during the arm-injury bout after taking its initial two-handed screenshot; FightSim itself is unchanged.
+- The original browser flow reached wooden and lethal completion, rematch, return, and the arm transition, then timed out at 25.63 simulation seconds while waiting for arm-bout completion. A later browser launch failed before page creation with Chromium sandbox `Operation not permitted`.
+- `./tools/test.sh`, `./tools/export_web.sh`, both Node syntax checks, and `git diff --check` passed after the edge-clamp and browser timing edits. The browser retry again failed before page creation with Chromium sandbox `Operation not permitted`; fresh post-fix screenshots remain unavailable. No `BURAI_3D_DEMO_COMPLETE` marker.
 
 ## 0.1.9 — 結果画面下端ボタンの入力範囲修正
 

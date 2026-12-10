@@ -1,23 +1,15 @@
 # Current Progress
 
 - Updated: 2026-12-10 UTC
-- Status: **INCOMPLETE — real-browser validation blocked before game load.** The combat demo implementation is present and the Godot tests pass, but this cycle could not verify the four demo criteria through the real browser entry flow.
-- Runtime: Godot 4.7.2 stable (`4.7.2.stable.official.ed1daf0bf`).
-- Browser target: Playwright Chromium headless shell 1255 at 390×844 CSS px, deviceScaleFactor 1, mobile/touch enabled.
-- Validation: `./tools/test.sh` PASS; `./tools/export_web.sh` PASS with editor environment warnings; `node tools/check_combat_demo_web.mjs` FAIL before navigation because Chromium reports `sandbox_host_linux.cc:41 ... Operation not permitted (1)`.
-- App boot: headless main-scene boot completed as part of `./tools/test.sh`; UI flow test confirms exact entry button labels and the demo control paths at scene level. Neither is a substitute for real-browser visual verification.
-- Screenshots: older 390×844 artifacts remain in `docs/screenshots/`; none were captured during this cycle. Current detailed results are in `docs/DEMO_VALIDATION.md`.
-- Existing user save data was not accessed or modified by the validation scripts. No commit or push was made.
+- Scope: `docs/3D_UPGRADE_PROMPT.md`; branch `feature/combat-3d`.
+- Status: **INCOMPLETE — 3D presentation and automated checks are in place. The first real-browser flow passed wooden, lethal, rematch, return, and arm-transition steps but timed out waiting for the arm-injury finish. Changes made after inspecting those screenshots still need real-browser verification.**
+- Runtime/export: Godot 4.7.2 stable, Compatibility renderer. The latest sequential `./tools/test.sh` and `./tools/export_web.sh` both passed, including the edge-clamp change.
+- Implemented: real SubViewport 3D dojo; distinct jointed low-poly fighters, weapons, and AnimationPlayer motions with 18-key cut, 16-key thrust, and 8+ keys for supporting actions. FightSim remains the sole source of combat timing, reach, defense, injury, and results.
+- Browser evidence: real 390×844 Playwright run loaded the scene and reached the required phases. It timed out waiting for the arm bout to finish at 25.63 seconds of simulation. The seven required screenshots from that run were inspected; the impact shot clips one fighter at the edge and the floor is too bright.
+- Fixes made: reduced light energy, narrower camera framing with clamped fighter placement, corrected sandal height, and changed the browser test to tap the visible 4× game control before the arm bout finish.
+- Browser retry: after the latest export, Chromium aborted before page creation with `sandbox_host_linux.cc:41 ... Operation not permitted (1)`. The Cloud desktop/browser tool is unavailable in this session. No screenshots have been captured after the visual changes.
+- Existing uncommitted source/docs/screenshot changes were present at task start and preserved. No save data, branch, or Git history was rewritten.
 
-## Cycle 1
+## Next concrete task
 
-- Read the scoped prompt, project instructions, design/status docs, Godot sources, tests, and browser validation scripts before any change.
-- Confirmed the scene entry already exposes 「木刀戦を見る」, 「真剣勝負を見る」, and the arm-injury scenario. Existing implementation routes directly to fixed-seed FightSim demo bouts, with result controls for rematch and entry return.
-- Ran the Godot main scene headlessly and both test suites through `./tools/test.sh`; all passed.
-- Re-exported the web build. Godot logged sandbox TCP listen and editor settings write failures, but the export command completed.
-- Attempted the real-browser script. Chromium crashed during process startup before page creation; no game UI was loaded, no fight was run, and no screenshots were captured.
-- No gameplay code was changed because the observed failure is the host browser sandbox startup, not a game load or UI failure. The demo remains incomplete pending real-browser validation.
-
-## Next
-
-Run the existing browser checker in a BURAI-authorized environment where its configured Chromium can start. Exercise wooden, shinken, arm transition, rematch, and return through the visible entry screen; capture current ordered screenshots and update the status only from those results.
+Run the real-browser script in an environment that can launch Chromium. Confirm arm-bout completion via its 4× UI control, capture fresh required screenshots, inspect the updated framing/lighting and all combat poses, repair any remaining visual issue, then repeat the full verification. The latest sequential Godot tests and Web export pass. Keep the completion marker absent until browser verification passes.

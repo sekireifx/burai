@@ -159,6 +159,8 @@ func _publish_browser_state() -> void:
 	if not OS.has_feature("web") or not Engine.has_singleton("JavaScriptBridge"):
 		return
 	var state := {"page":current_page, "demo":demo_mode, "scenario":demo_scenario}
+	if arena != null:
+		state["arena_3d"] = arena.stage != null and arena.stage.own_world_3d and arena.camera != null and arena.camera.current
 	if sim != null:
 		state["elapsed"] = sim.elapsed
 		state["ended"] = sim.ended

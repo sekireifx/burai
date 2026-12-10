@@ -1,18 +1,15 @@
-# Development Roadmap
+# Development Roadmap — 3D combat upgrade
 
-## Real-screen automatic sword-fight demo — INCOMPLETE
+The controlling scope is [`docs/3D_UPGRADE_PROMPT.md`](docs/3D_UPGRADE_PROMPT.md). Preserve the accepted combat flow and simulation while validating the new 3D presentation.
 
-| ID | Item | Priority | Completion evidence | Cycle 1 status |
-|---|---|---:|---|---|
-| B-1 | Entry to wooden bout | Highest | From the visible entry button, watch an unprompted fight through finish; capture guard, exchange, finish | Godot scene/UI flow tests pass; real-browser flow not run because Chromium failed before page load |
-| B-2 | Entry to shinken bout | Highest | Observe footwork, active strike, valid hit, loser reaction and fall | Not verified in a real browser this cycle |
-| B-3 | Full bodies, feet, weapons, spacing | Highest | Observe in actual phone-sized browser screenshots | Historical PNGs exist; not freshly captured or reviewed this cycle |
-| B-4 | Arm-wound stance transition | High | Observe two-handed to one-handed animation and continued fight | Not verified in a real browser this cycle |
-| B-5 | Rematch and return | High | Operate both controls and start another fight after return | Scene test asserts controls; real-browser flow not run this cycle |
-| B-6 | Ordered screen evidence | High | Current guard, exchange, finish, and injury transition PNGs | No new screenshots this cycle |
+| ID | Item | Status | Evidence / remaining work |
+|---|---|---|---|
+| 3D-1 | Genuine 3D arena and Web-compatible renderer | Implemented, browser unverified | SubViewport, Camera3D, WorldEnvironment, lights, procedural dojo. Headless scene test passes. |
+| 3D-2 | Distinct jointed swordsmen and weapons | Implemented, visual review pending | Two articulated hierarchies with cloth layers, head/hair/face, limbs, sandals and weapon meshes; new mesh-count test passes. |
+| 3D-3 | Dense combat animation | Implemented, visual review pending | AnimationPlayer with 18-key cut, 16-key thrust, and at least 8 keys for guard, retreat, hit, one-hand transition, fall and bow; UI test checks key counts. |
+| 3D-4 | Preserve simulation, entry, saves, rematch and return | Automated tests pass | FightSim suite and existing UI/save flow pass; 3D view reads the authoritative simulation. Browser flow still required. |
+| 3D-5 | Web Export | Pass | `./tools/export_web.sh` created Web artifacts with Godot sandbox/editor-settings warnings. |
+| 3D-6 | Real 390×844 browser flow and screenshot review | Partial; rerun pending | Initial real-browser flow reached wooden/lethal completion, rematch, return, and arm transition; timed out waiting for arm finish at 25.63 simulation seconds. Seven screenshots were captured and inspected; edge clipping and over-bright floor prompted fixes. Retry then failed before page creation with Chromium `sandbox_host_linux.cc:41 ... Operation not permitted (1)`. |
+| 3D-7 | Completion marker | Not assigned | Keep incomplete until browser flow and screenshot inspection pass. |
 
-### Validation status
-
-`./tools/test.sh`: PASS. `./tools/export_web.sh`: PASS with Godot sandbox/editor-settings warnings. `node tools/check_combat_demo_web.mjs`: FAIL before navigation; Playwright Chromium headless shell 1255 terminated with `sandbox_host_linux.cc:41 ... Operation not permitted (1)`. Details and historical screenshot names: `docs/DEMO_VALIDATION.md`.
-
-**Do not mark `BURAI_DEMO_COMPLETE` yet.** Next task: run the existing browser checker in a BURAI-authorized environment where Chromium starts, then exercise all four prompt criteria through the actual entry screen and capture fresh screenshots. Do not extend this roadmap into surrender, training, career, inheritance, online, or economy work during this demo cycle.
+Next task: run `node tools/check_combat_demo_web.mjs` against the latest export in an environment where Chromium can start. The arm scenario now uses the visible in-game 4× control. Capture and inspect fresh screenshots after the lighting, camera, and foot placement changes; fix and revalidate any defects.
